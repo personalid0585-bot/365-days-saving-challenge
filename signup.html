@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="hi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>नया अकाउंट | 365 Days Saving Challenge</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:#101827;color:#fff;font-family:Arial,sans-serif;display:grid;place-items:center;padding:20px}
+.card{width:100%;max-width:420px;background:#1d293b;padding:28px;border-radius:18px;box-shadow:0 12px 40px #0005}
+h1{font-size:25px;margin:0 0 8px}p{color:#c4cede;line-height:1.5}
+input{width:100%;padding:14px;margin:8px 0;border:1px solid #526078;border-radius:10px;background:#111c2d;color:white;font-size:16px}
+button,.back{display:block;width:100%;padding:14px;margin-top:14px;border:0;border-radius:10px;background:#16a36a;color:white;font-weight:bold;font-size:16px;text-align:center;text-decoration:none}
+button:disabled{opacity:.6}#msg{min-height:24px;color:#ffd28a;font-size:14px}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>नया अकाउंट बनाएँ</h1>
+<p>365 Days Saving Challenge में शामिल होने के लिए अपनी जानकारी भरें।</p>
+<form id="signupForm">
+<input id="name" type="text" placeholder="पूरा नाम" autocomplete="name" required>
+<input id="mobile" type="tel" placeholder="मोबाइल नंबर" autocomplete="tel" pattern="[0-9]{10}" maxlength="10" required>
+<input id="email" type="email" placeholder="ईमेल" autocomplete="email" required>
+<input id="password" type="password" placeholder="पासवर्ड (कम से कम 6 अक्षर)" autocomplete="new-password" minlength="6" required>
+<button id="submitBtn" type="submit">अकाउंट बनाएँ</button>
+</form>
+<div id="msg" role="status"></div>
+<a class="back" href="./">लॉगिन पेज पर वापस जाएँ</a>
+</main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script>
+const firebaseConfig = {
+apiKey: "AIzaSyDhJTaWy8BXsQ4-QD-FyYcXumuy_QFXKc4",
+authDomain: "mekrani-coder.firebaseapp.com",
+projectId: "mekrani-coder",
+storageBucket: "mekrani-coder.firebasestorage.app",
+messagingSenderId: "1008320998185",
+appId: "1:1008320998185:web:fcd6ace893c0f2b5616538",
+measurementId: "G-XEYMSRENF5"
+};
+const msg=document.getElementById('msg'), btn=document.getElementById('submitBtn');
+try {
+ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+ const auth=firebase.auth(), db=firebase.firestore();
+ document.getElementById('signupForm').addEventListener('submit',async e=>{
+  e.preventDefault(); msg.textContent='अकाउंट बनाया जा रहा है…'; btn.disabled=true;
+  const name=document.getElementById('name').value.trim();
+  const mobile=document.getElementById('mobile').value.trim();
+  const email=document.getElementById('email').value.trim();
+  const password=document.getElementById('password').value;
+  try {
+   const cred=await auth.createUserWithEmailAndPassword(email,password);
+   await db.collection('users').doc(cred.user.uid).set({name,mobile,email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   await auth.signOut();
+   msg.textContent='अकाउंट सफलतापूर्वक बन गया। अब लॉगिन करें।';
+   setTimeout(()=>location.href='./',1800);
+  } catch(err) {
+   msg.textContent=err.code==='auth/email-already-in-use'?'यह ईमेल पहले से रजिस्टर है।':err.code==='auth/weak-password'?'पासवर्ड कम से कम 6 अक्षर का रखें।':err.code==='permission-denied'?'Firestore permission में समस्या है। कृपया नियम जाँचें।':(err.message||'अकाउंट नहीं बन पाया।');
+   btn.disabled=false;
+  }
+ });
+} catch(err) {
+ msg.textContent='Firebase लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचकर दोबारा खोलें।';
+}
+</script>
+</body>
+</html>
