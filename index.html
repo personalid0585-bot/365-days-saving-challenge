@@ -12,7 +12,7 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:
 .hero{display:grid;grid-template-columns:155px 1fr;gap:18px;align-items:center;padding:12px 0}.jar{font-size:112px;text-align:center;filter:drop-shadow(0 6px 6px #0004)}.total-label{font-size:18px;color:var(--muted)}.total{font-size:52px;line-height:1.05;font-weight:850}.goal{color:var(--muted);margin-top:4px}.progress{height:10px;border-radius:20px;background:#4b3b30;margin-top:18px;overflow:hidden}.bar{height:100%;width:0;background:var(--green);border-radius:20px}.progressline{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:7px}
 .statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#211914;border:1px solid var(--line);border-radius:15px;padding:13px 8px;text-align:center}.stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted)}
 .task{padding:20px}.tasktop{display:flex;justify-content:space-between;gap:12px;color:var(--muted)}.taskamount{font-size:42px;font-weight:850;margin:8px 0 16px}.task .btn{font-size:18px}.taskhint{text-align:center;color:var(--muted);margin:18px 0 0}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.day{background:#211914;color:#e9ddd4;border:1px solid var(--line);border-radius:11px;padding:9px 2px;font-size:13px;min-height:54px}.day small{display:block;color:#a9978b;font-size:10px}.day.done{background:#507d59;border-color:#70a879;color:#fff}.day.done small{color:#e4f3e5}.day.next{border:2px solid var(--accent);color:#ffad97}.sectiontitle{font-size:19px;font-weight:800;margin:0 0 14px}.foot{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.day{background:#211914;color:#e9ddd4;border:1px solid var(--line);border-radius:11px;padding:9px 2px;font-size:13px;min-height:54px}.day small{display:block;color:#a9978b;font-size:10px}.day .unmark{display:block;margin:5px auto 0;padding:3px 5px;border-radius:6px;background:#30231d;color:#ffd0bd;font-size:10px}.day.done{background:#507d59;border-color:#70a879;color:#fff}.day.done small{color:#e4f3e5}.day.next{border:2px solid var(--accent);color:#ffad97}.sectiontitle{font-size:19px;font-weight:800;margin:0 0 14px}.foot{text-align:center;color:var(--muted);font-size:12px;padding:16px}
 @media(max-width:420px){.wrap{padding:12px}.hero{grid-template-columns:105px 1fr;gap:8px}.jar{font-size:82px}.total{font-size:42px}.panel{padding:15px}.grid{gap:5px}.day{min-height:49px;padding:7px 1px;font-size:12px}.day small{font-size:9px}.brand{font-size:21px}}
 </style></head>
 <body><main class="wrap">
@@ -24,6 +24,8 @@ button,input,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:
 <div class="statrow"><div class="stat"><strong id="doneCount">0/365</strong><span id="doneLabel">Days completed</span></div><div class="stat"><strong id="remaining">365</strong><span id="remainingLabel">Days left</span></div><div class="stat"><strong id="streak">0</strong><span id="streakLabel">Day streak</span></div></div>
 <div class="panel task"><div class="tasktop"><strong id="todayLabel">Your next saving</strong><span id="nextDay">Day 1</span></div><div class="taskamount" id="nextAmount">₹1</div><button id="saveNextBtn" class="btn primary wide">Save ₹1</button><p class="taskhint" id="taskHint">Save the amount shown, then mark the day complete.</p><p id="saveMessage" class="message" aria-live="polite"></p></div>
 <div class="panel"><h2 class="sectiontitle" id="calendarTitle">365-day challenge</h2><p class="muted" id="calendarHint">Tap any day to save that day's amount. Completed days are locked.</p><div id="daysGrid" class="grid"></div></div>
+<div class="panel"><h2 class="sectiontitle" id="searchTitle">Find a day</h2><div style="display:flex;gap:8px"><input id="daySearch" class="field" style="margin:0;min-width:0" type="search" placeholder="Search day number"><button id="clearSearch" class="btn secondary" type="button">Clear</button></div></div>
+<div class="panel"><h2 class="sectiontitle" id="qrTitle">Your UPI QR Code</h2><p class="muted" id="qrHint">Upload your UPI QR image. It will be saved on this device.</p><input id="qrUpload" class="field" type="file" accept="image/png,image/jpeg,image/webp"><img id="qrPreview" alt="UPI QR Code" class="hidden" style="display:block;max-width:220px;width:100%;margin:14px auto;background:white;padding:8px;border-radius:12px"><button id="removeQr" class="btn secondary wide hidden" type="button">Remove QR</button><p id="qrMessage" class="message"></p></div>
 <div class="foot" id="footerText">Your progress is saved to your account.</div>
 </section></main>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -55,10 +57,11 @@ function renderStats(){
  const d=nextDay();$('nextDay').textContent=d?t('day')+' '+d:'365/365';$('nextAmount').textContent=d?money(d):'🎉';$('saveNextBtn').textContent=d?t('save')+' '+money(d):t('saved');$('saveNextBtn').disabled=!d||busy;
 }
 function renderGrid(){
- const grid=$('daysGrid');grid.innerHTML='';const next=nextDay();
- for(let d=1;d<=365;d++){const b=document.createElement('button');b.className='day'+(completed.has(d)?' done':'')+(d===next?' next':'');b.innerHTML=(completed.has(d)?'✓ ':'')+d+'<small>'+money(d)+'</small>';b.disabled=completed.has(d)||busy;b.addEventListener('click',()=>saveDay(d));grid.appendChild(b)}
+ const grid=$('daysGrid');grid.innerHTML='';const next=nextDay(),q=$('daySearch').value.trim();
+ for(let d=1;d<=365;d++){if(q&&!String(d).includes(q))continue;const b=document.createElement('button');b.className='day'+(completed.has(d)?' done':'')+(d===next?' next':'');b.innerHTML=(completed.has(d)?'✓ ':'')+d+'<small>'+money(d)+'</small>';b.disabled=completed.has(d)||busy;b.addEventListener('click',()=>saveDay(d));grid.appendChild(b);if(completed.has(d)){const u=document.createElement('button');u.type='button';u.className='unmark';u.textContent=lang==='hi'?'Unmark करें':'Unmark';u.disabled=busy;u.addEventListener('click',e=>{e.stopPropagation();unmarkDay(d)});b.appendChild(u)}}
  renderStats();
 }
+async function unmarkDay(d){if(!user||!completed.has(d)||busy)return;if(!confirm(lang==='hi'?'क्या इस दिन को Unmark करना है?':'Unmark this completed day?'))return;busy=true;renderGrid();try{await db.collection('users').doc(user.uid).collection('completedDays').doc('day-'+d).delete();completed.delete(d);setMsg('saveMessage',lang==='hi'?'दिन Unmark हो गया।':'Day unmarked.')}catch(e){setMsg('saveMessage','Could not unmark: '+e.message,true)}finally{busy=false;renderGrid()}}
 async function loadDays(){
  const snap=await db.collection('users').doc(user.uid).collection('completedDays').get();completed=new Set();
  snap.forEach(doc=>{const d=Number(doc.data().day);if(Number.isInteger(d)&&d>=1&&d<=365)completed.add(d)});renderGrid();
@@ -69,6 +72,11 @@ async function saveDay(d){
  catch(e){setMsg('saveMessage',t('saveError')+e.message,true)}
  finally{busy=false;renderGrid()}
 }
+$('daySearch').addEventListener('input',renderGrid);$('clearSearch').addEventListener('click',()=>{$('daySearch').value='';renderGrid()});
+function showQr(data){const img=$('qrPreview');if(data){img.src=data;img.classList.remove('hidden');$('removeQr').classList.remove('hidden')}else{img.removeAttribute('src');img.classList.add('hidden');$('removeQr').classList.add('hidden')}}
+function loadQr(){showQr(localStorage.getItem('savingChallengeUPIQR_'+user.uid))}
+$('qrUpload').addEventListener('change',e=>{const f=e.target.files&&e.target.files[0];if(!f)return;if(!/^image\\/(png|jpeg|webp)$/.test(f.type)||f.size>500*1024){setMsg('qrMessage','Choose PNG/JPG/WEBP image under 500 KB.',true);e.target.value='';return}const rd=new FileReader();rd.onload=()=>{try{localStorage.setItem('savingChallengeUPIQR_'+user.uid,rd.result);showQr(rd.result);setMsg('qrMessage','UPI QR saved on this device.')}catch(err){setMsg('qrMessage','Could not save QR on this device.',true)}};rd.readAsDataURL(f)});
+$('removeQr').addEventListener('click',()=>{localStorage.removeItem('savingChallengeUPIQR_'+user.uid);showQr(null);setMsg('qrMessage','')});
 $('saveNextBtn').addEventListener('click',()=>{const d=nextDay();if(d)saveDay(d)});
 $('loginBtn').addEventListener('click',async()=>{
  const email=$('email').value.trim(),password=$('password').value;
@@ -87,7 +95,7 @@ try{
  auth=firebase.auth();db=firebase.firestore();
  auth.onAuthStateChanged(async u=>{
   user=u;showDashboard(!!u);
-  if(u){$('loginBtn').disabled=false;setMsg('saveMessage',t('loading'));try{await loadDays();setMsg('saveMessage','')}catch(e){setMsg('saveMessage',t('saveError')+e.message,true)}}
+  if(u){$('loginBtn').disabled=false;setMsg('saveMessage',t('loading'));loadQr();try{await loadDays();setMsg('saveMessage','')}catch(e){setMsg('saveMessage',t('saveError')+e.message,true)}}
   else{completed=new Set();renderStats()}
  });
 }catch(e){setMsg('authMessage','App setup error: '+e.message,true)}
