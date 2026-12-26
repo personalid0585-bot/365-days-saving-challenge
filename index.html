@@ -84,7 +84,7 @@ function renderStats(){
 let pendingUndoDay=null;
 function openUndo(d){pendingUndoDay=d;$('undoTitle').textContent=lang==='hi'?'दिन को अनमार्क करें?':'Undo completed day?';$('undoText').textContent=lang==='hi'?'दिन '+d+' को पूरी हुई सेविंग से हटाया जाएगा। बाद में इसे फिर से मार्क कर सकते हैं।':'Day '+d+' will be removed from your completed savings list. You can mark it again later.';$('confirmUndo').textContent=lang==='hi'?'हाँ, अनमार्क करें':'Unmark day';$('undoModal').classList.remove('hidden')}
 function closeUndo(){$('undoModal').classList.add('hidden');pendingUndoDay=null}
-async function unmarkDay(d){if(!user||busy)return;busy=true;renderGrid();setMsg('saveMessage',lang==='hi'?'मार्क हटाया जा रहा है…':'Removing completed mark…');try{await db.collection('users').doc(user.uid).collection('completedDays').doc('day-'+d).delete();completed.delete(d);setMsg('saveMessage',lang==='hi'?'दिन '+d+' का मार्क हट गया।':'Day '+d+' has been unmarked.')}catch(e){setMsg('saveMessage',(lang==='hi'?'मार्क नहीं हट सका: ':'Could not unmark day: ')+e.message,true)}finally{busy=false;closeUndo();renderGrid()}}
+async function unmarkDay(d){if(!user||busy)return;busy=true;renderGrid();setMsg('saveMessage',lang==='hi'?'मार्क हटाया जा रहा है…':'Removing completed mark…');try{await db.collection('users').doc(user.uid).collection('completedDays').doc('day-'+d).update({completed:false,unmarkedAt:firebase.firestore.FieldValue.serverTimestamp()});completed.delete(d);setMsg('saveMessage',lang==='hi'?'दिन '+d+' का मार्क हट गया।':'Day '+d+' has been unmarked.')}catch(e){setMsg('saveMessage',(lang==='hi'?'मार्क नहीं हट सका: ':'Could not unmark day: ')+e.message,true)}finally{busy=false;closeUndo();renderGrid()}}
 $('cancelUndo').addEventListener('click',closeUndo);$('confirmUndo').addEventListener('click',()=>{if(pendingUndoDay!==null)unmarkDay(pendingUndoDay)});$('undoModal').addEventListener('click',e=>{if(e.target===$('undoModal'))closeUndo()});
 function renderGrid(){
  const grid=$('daysGrid');grid.innerHTML='';const next=nextDay(),q=$('daySearch').value.trim();
@@ -93,11 +93,11 @@ function renderGrid(){
 }
 async function loadDays(){
  const snap=await db.collection('users').doc(user.uid).collection('completedDays').get();completed=new Set();
- snap.forEach(doc=>{const d=Number(doc.data().day);if(Number.isInteger(d)&&d>=1&&d<=365)completed.add(d)});renderGrid();
+ snap.forEach(doc=>{const data=doc.data()||{};const d=Number(data.day);if(data.completed!==false&&Number.isInteger(d)&&d>=1&&d<=365)completed.add(d)});renderGrid();
 }
 async function saveDay(d){
  if(!user||completed.has(d)||busy)return;busy=true;renderGrid();setMsg('saveMessage',t('saving'));
- try{await db.collection('users').doc(user.uid).collection('completedDays').doc('day-'+d).set({day:d,amount:d,completedAt:firebase.firestore.FieldValue.serverTimestamp()});completed.add(d);setMsg('saveMessage',t('success').replace('{d}',d).replace('{a}',d));celebrate(d);}
+ try{await db.collection('users').doc(user.uid).collection('completedDays').doc('day-'+d).set({day:d,amount:d,completed:true,completedAt:firebase.firestore.FieldValue.serverTimestamp()});completed.add(d);setMsg('saveMessage',t('success').replace('{d}',d).replace('{a}',d));celebrate(d);}
  catch(e){setMsg('saveMessage',t('saveError')+e.message,true)}
  finally{busy=false;renderGrid()}
 }
