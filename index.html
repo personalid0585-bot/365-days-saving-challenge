@@ -64,6 +64,21 @@ button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:1
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
+// Signup/Login page navigation is kept independent of Firebase loading.
+document.addEventListener('DOMContentLoaded',()=>{
+ const authPanel=document.getElementById('authPanel');
+ const signupPanel=document.getElementById('signupPanel');
+ const showSignup=document.getElementById('showSignupBtn');
+ const backLogin=document.getElementById('backToLoginBtn');
+ if(showSignup) showSignup.addEventListener('click',()=>{
+   authPanel.classList.add('hidden');
+   signupPanel.classList.remove('hidden');
+ });
+ if(backLogin) backLogin.addEventListener('click',()=>{
+   signupPanel.classList.add('hidden');
+   authPanel.classList.remove('hidden');
+ });
+});
 const firebaseConfig = {
   apiKey: "AIzaSyDhJTaWy8BXsQ4-QD-FyYcXumuy_QFXKc4",
   authDomain: "mekrani-coder.firebaseapp.com",
