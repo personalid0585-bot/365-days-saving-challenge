@@ -1,237 +1,95 @@
-<!DOCTYPE html>
-<html lang="hi">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#101827">
-<title>365 Days Saving Challenge</title>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#211914"><title>365 Days Saving Challenge</title>
 <style>
-:root{color-scheme:dark;--bg:#0b1220;--panel:#151f32;--line:#293750;--muted:#9eacc2;--green:#22c58b;--blue:#5685ff}
-*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c32,#080d17);color:#f5f7fb;font-family:system-ui,Arial,sans-serif;padding:18px;min-height:100vh}
-.wrap{max-width:760px;margin:auto}header{text-align:center;padding:20px 8px 10px}h1{font-size:clamp(25px,6vw,36px);margin:4px 0}.sub{color:var(--muted);font-size:14px}
-.panel{background:rgba(21,31,50,.96);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 12px 32px #0003}
-h2{font-size:18px;margin:0 0 12px}.field{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#0d1728;color:white;font-size:16px;margin:6px 0 12px}
-button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}
-.primary{background:var(--blue);color:white}.secondary{background:#26354f;color:white}.danger{background:#492632;color:#ffd9df}.small{font-size:13px;padding:9px 12px}
-.actions{display:flex;gap:9px;flex-wrap:wrap}.message{font-size:14px;color:var(--muted);min-height:20px;margin-top:8px}.error{color:#ff9ca8}.success{color:#72e3b6}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#0d1728;border:1px solid var(--line);padding:14px 8px;border-radius:15px;text-align:center}.stat strong{display:block;font-size:23px;color:#8eb0ff}.stat span{font-size:12px;color:var(--muted)}
-.progress{height:12px;background:#0b1424;border-radius:20px;overflow:hidden;margin:14px 0 5px}.bar{height:100%;width:0;background:linear-gradient(90deg,#3d8cff,#25d39a);transition:width .25s}
-.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.day{padding:10px 0;background:#0d1728;color:#dce5f5;border:1px solid var(--line);border-radius:10px;font-size:13px}.day.done{background:#124a3a;border-color:#1d9d70;color:#b7ffe2}.day:disabled{cursor:not-allowed;opacity:1}
-.note{font-size:13px;color:var(--muted);line-height:1.55}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
-@media(max-width:420px){body{padding:12px}.panel{padding:14px}.grid{gap:5px}.day{padding:9px 0;font-size:12px}.stats{gap:6px}.stat{padding:12px 4px}.stat strong{font-size:19px}}
-</style>
-</head>
+:root{color-scheme:dark;--bg:#211914;--card:#2c211b;--line:#44352c;--muted:#b9a99d;--accent:#ff7658;--green:#70a879}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7eee8;font-family:system-ui,Arial,sans-serif}.wrap{max-width:720px;margin:auto;padding:16px 16px 32px}
+button,input,select{font:inherit}button{cursor:pointer;border:0}.hidden{display:none!important}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:8px 0 18px}.brand{font-size:24px;font-weight:800}.lang{background:#382b24;color:#fff;border:1px solid var(--line);border-radius:9px;padding:8px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:20px;margin:14px 0;box-shadow:0 10px 25px #0002}
+.auth{max-width:460px;margin:50px auto}.auth h1{font-size:28px;margin:0 0 8px}.muted{color:var(--muted)}.field{display:block;width:100%;padding:15px;margin:12px 0;background:#1c1714;border:1px solid #57483d;border-radius:12px;color:#fff}
+.btn{padding:15px 18px;border-radius:13px;font-weight:800}.primary{background:var(--accent);color:#fff}.secondary{background:#514035;color:#fff}.wide{width:100%}.message{min-height:22px;font-size:14px;margin:12px 0 0;color:#f5b8a8}.error{color:#ff9e9e}
+.dashhead{display:flex;justify-content:space-between;align-items:center;gap:12px}.dashhead h1{font-size:25px;margin:0}.logout{padding:9px 12px;border-radius:10px;background:#514035;color:white}
+.hero{display:grid;grid-template-columns:155px 1fr;gap:18px;align-items:center;padding:12px 0}.jar{font-size:112px;text-align:center;filter:drop-shadow(0 6px 6px #0004)}.total-label{font-size:18px;color:var(--muted)}.total{font-size:52px;line-height:1.05;font-weight:850}.goal{color:var(--muted);margin-top:4px}.progress{height:10px;border-radius:20px;background:#4b3b30;margin-top:18px;overflow:hidden}.bar{height:100%;width:0;background:var(--green);border-radius:20px}.progressline{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;margin-top:7px}
+.statrow{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#211914;border:1px solid var(--line);border-radius:15px;padding:13px 8px;text-align:center}.stat strong{display:block;font-size:23px}.stat span{font-size:12px;color:var(--muted)}
+.task{padding:20px}.tasktop{display:flex;justify-content:space-between;gap:12px;color:var(--muted)}.taskamount{font-size:42px;font-weight:850;margin:8px 0 16px}.task .btn{font-size:18px}.taskhint{text-align:center;color:var(--muted);margin:18px 0 0}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.day{background:#211914;color:#e9ddd4;border:1px solid var(--line);border-radius:11px;padding:9px 2px;font-size:13px;min-height:54px}.day small{display:block;color:#a9978b;font-size:10px}.day.done{background:#507d59;border-color:#70a879;color:#fff}.day.done small{color:#e4f3e5}.day.next{border:2px solid var(--accent);color:#ffad97}.sectiontitle{font-size:19px;font-weight:800;margin:0 0 14px}.foot{text-align:center;color:var(--muted);font-size:12px;padding:16px}
+@media(max-width:420px){.wrap{padding:12px}.hero{grid-template-columns:105px 1fr;gap:8px}.jar{font-size:82px}.total{font-size:42px}.panel{padding:15px}.grid{gap:5px}.day{min-height:49px;padding:7px 1px;font-size:12px}.day small{font-size:9px}.brand{font-size:21px}}
+</style></head>
 <body><main class="wrap">
-<div style="display:flex;justify-content:flex-end;align-items:center;gap:8px;padding-top:8px"><label for="languageSelect" id="languageLabel">Language</label><select id="languageSelect" class="field" style="width:auto;margin:0;padding:9px"><option value="en">English</option><option value="hi">हिन्दी</option></select></div>
-<header><div style="font-size:34px">💰</div><h1>365 Days Saving Challenge</h1><p class="sub" id="tagline">Save a little every day and reach a bigger goal in a year.</p></header>
-
-<section class="panel" id="authPanel">
-<h2 id="loginTitle">Login to your account</h2>
-<input class="field" id="email" type="email" autocomplete="email" placeholder="Email address">
-<input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password">
-<div class="actions"><button class="primary" id="loginBtn">Login</button><a class="secondary" href="signup.html" style="display:inline-block;text-decoration:none;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;color:white">Create a new account</a></div>
-<p class="message" id="authMessage">Create an account first, then log in with your email and password.</p>
-</section>
-<section class="panel hidden" id="signupPanel">
-<h2 id="signupTitle">Create a new account</h2>
-<input class="field" id="fullName" type="text" autocomplete="name" placeholder="Full name">
-<input class="field" id="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10-digit mobile number">
-<input class="field" id="signupEmail" type="email" autocomplete="email" placeholder="Gmail / Email address">
-<input class="field" id="signupPassword" type="password" autocomplete="new-password" placeholder="Password (at least 6 characters)">
-<div class="actions"><button class="primary" id="createAccountBtn">Create account</button><button class="secondary" id="backToLoginBtn" type="button" onclick="document.getElementById('signupPanel').classList.add('hidden');document.getElementById('authPanel').classList.remove('hidden')">Back to login</button></div>
-<p class="message" id="signupMessage">Your details will be saved with your account.</p>
-</section>
-
-<section class="panel hidden" id="appPanel">
-<div class="topline"><div><h2 style="margin-bottom:3px">Your Savings Dashboard</h2><div class="sub" id="userEmail"></div></div><button class="secondary small" id="logoutBtn">Logout</button></div>
-<div class="stats" style="margin-top:16px">
-<div class="stat"><strong id="savedTotal">₹0</strong><span id="savedLabel">Total savings</span></div>
-<div class="stat"><strong id="doneCount">0/365</strong><span id="daysDoneLabel">Days completed</span></div>
-<div class="stat"><strong id="remaining">365</strong><span id="daysLeftLabel">Days remaining</span></div>
-</div>
-<div class="progress"><div class="bar" id="progressBar"></div></div><div class="sub" id="progressText">0% completed</div>
-</section>
-
-<section class="panel hidden" id="challengePanel">
-<div class="topline"><h2 id="calendarTitle">365-Day Calendar</h2><span class="sub" id="calendarHint">Day number = savings amount (₹)</span></div>
-<p class="note">Tap a day number after saving that amount. Example: Day 1 = ₹1, Day 25 = ₹25. Once marked, a day is locked and cannot be unmarked.</p>
-<div class="grid" id="daysGrid"></div>
-<p class="message" id="saveMessage" aria-live="polite"></p>
-</section>
-<footer class="sub" style="text-align:center;padding:10px 0 24px">Your data is securely saved in Firebase Cloud with your account.</footer>
-</main>
-
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
-<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<div class="top"><div class="brand">💰 365 Days Challenge</div><select id="languageSelect" class="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option></select></div>
+<section id="authPanel" class="panel auth"><h1 id="loginTitle">Welcome back</h1><p class="muted" id="loginHint">Log in to continue your savings journey.</p><input id="email" class="field" type="email" autocomplete="username" placeholder="Email address"><input id="password" class="field" type="password" autocomplete="current-password" placeholder="Password"><button id="loginBtn" class="btn primary wide">Login</button><p id="authMessage" class="message" aria-live="polite"></p><p class="muted" style="text-align:center">New here? <a href="signup.html" id="signupLink" style="color:#ff9b80">Create an account</a></p></section>
+<section id="appPanel" class="hidden">
+<div class="dashhead"><h1 id="dashboardTitle">My Savings</h1><button id="logoutBtn" class="logout">Logout</button></div>
+<div class="hero"><div class="jar">🏺</div><div><div class="total-label" id="totalLabel">Total saved</div><div class="total" id="savedTotal">₹0</div><div class="goal" id="goalText">of ₹66,795 goal</div><div class="progress"><div id="progressBar" class="bar"></div></div><div class="progressline"><span id="progressText">0% complete</span><span id="progressPercent">0%</span></div></div></div>
+<div class="statrow"><div class="stat"><strong id="doneCount">0/365</strong><span id="doneLabel">Days completed</span></div><div class="stat"><strong id="remaining">365</strong><span id="remainingLabel">Days left</span></div><div class="stat"><strong id="streak">0</strong><span id="streakLabel">Day streak</span></div></div>
+<div class="panel task"><div class="tasktop"><strong id="todayLabel">Your next saving</strong><span id="nextDay">Day 1</span></div><div class="taskamount" id="nextAmount">₹1</div><button id="saveNextBtn" class="btn primary wide">Save ₹1</button><p class="taskhint" id="taskHint">Save the amount shown, then mark the day complete.</p><p id="saveMessage" class="message" aria-live="polite"></p></div>
+<div class="panel"><h2 class="sectiontitle" id="calendarTitle">365-day challenge</h2><p class="muted" id="calendarHint">Tap any day to save that day's amount. Completed days are locked.</p><div id="daysGrid" class="grid"></div></div>
+<div class="foot" id="footerText">Your progress is saved to your account.</div>
+</section></main>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-// Signup/Login page navigation is kept independent of Firebase loading.
-document.addEventListener('DOMContentLoaded',()=>{
- const authPanel=document.getElementById('authPanel');
- const signupPanel=document.getElementById('signupPanel');
- const showSignup=document.getElementById('showSignupBtn');
- const backLogin=document.getElementById('backToLoginBtn');
- if(showSignup) showSignup.addEventListener('click',()=>{
-   authPanel.classList.add('hidden');
-   signupPanel.classList.remove('hidden');
- });
- if(backLogin) backLogin.addEventListener('click',()=>{
-   signupPanel.classList.add('hidden');
-   authPanel.classList.remove('hidden');
- });
-});
-const firebaseConfig = {
-  apiKey: "AIzaSyDhJTaWy8BXsQ4-QD-FyYcXumuy_QFXKc4",
-  authDomain: "mekrani-coder.firebaseapp.com",
-  projectId: "mekrani-coder",
-  storageBucket: "mekrani-coder.firebasestorage.app",
-  messagingSenderId: "1008320998185",
-  appId: "1:1008320998185:web:fcd6ace893c0f2b5616538",
-  measurementId: "G-XEYMSRENF5"
-};
-let auth=null, db=null;
-try {
- if(typeof firebase === 'undefined') throw new Error('Firebase SDK did not load. Check your internet connection or browser content blocker.');
- if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
- auth=firebase.auth();
- db=firebase.firestore();
-} catch(initError) {
- const status=document.getElementById('authMessage');
- if(status) { status.textContent='App setup error: '+initError.message; status.className='message error'; }
- const loginButton=document.getElementById('loginBtn');
- if(loginButton) loginButton.disabled=true;
- throw initError;
-}
+const firebaseConfig={apiKey:"AIzaSyDhJTaWy8BXsQ4-QD-FyYcXumuy_QFXKc4",authDomain:"mekrani-coder.firebaseapp.com",projectId:"mekrani-coder",storageBucket:"mekrani-coder.firebasestorage.app",messagingSenderId:"1008320998185",appId:"1:1008320998185:web:fcd6ace893c0f2b5616538",measurementId:"G-XEYMSRENF5"};
 const $=id=>document.getElementById(id);
-
-const translations={
-en:{tagline:"Save a little every day and reach a bigger goal in a year.",loginTitle:"Login to your account",signupTitle:"Create a new account",createLink:"Create a new account",authHint:"Create an account first, then log in with your email and password.",fullName:"Full name",mobile:"10-digit mobile number",signupEmail:"Gmail / Email address",signupPassword:"Password (at least 6 characters)",create:"Create account",back:"Back to login",signupHint:"Your details will be saved with your account.",dashboard:"Your Savings Dashboard",total:"Total savings",done:"Days completed",left:"Days remaining",progress:"% completed",calendar:"365-Day Calendar",calendarHint:"Day number = savings amount (₹)",calendarNote:"Tap a day number after saving that amount. Example: Day 1 = ₹1, Day 25 = ₹25. Once marked, a day is locked and cannot be unmarked.",footer:"Your data is securely saved in Firebase Cloud with your account.",logout:"Logout",loading:"Loading your records…",safe:"Your records are safe.",saved:"Saving record securely…",savedDone:"Great! Day {day} savings of {amount} have been saved.",already:"This day has already been saved.",permission:"Firestore permission denied. Please check Firebase Rules.",emailPass:"Enter your email and password.",all:"Please fill in all details.",validMobile:"Enter a valid 10-digit mobile number.",weak:"Password must be at least 6 characters.",creating:"Creating your account…",created:"Account created. Now log in with your email and password.",createFail:"Could not create account: ",saveFail:"Could not save: ",loadFail:"Could not load records: ",loginFail:"Login failed: ",logged:"Logged in",language:"Language"},
-hi:{tagline:"हर दिन थोड़ी बचत करें और साल भर में बड़ा लक्ष्य पाएँ।",loginTitle:"अपने अकाउंट में लॉगिन करें",signupTitle:"नया अकाउंट बनाएँ",createLink:"नया अकाउंट बनाएँ",authHint:"पहले अकाउंट बनाएँ, फिर अपनी Email और Password से Login करें।",fullName:"पूरा नाम",mobile:"10 अंकों का मोबाइल नंबर",signupEmail:"Gmail / Email ID",signupPassword:"Password (कम से कम 6 अक्षर)",create:"Account बनाएँ",back:"Login पर वापस जाएँ",signupHint:"आपकी जानकारी आपके अकाउंट के साथ सेव होगी।",dashboard:"आपका सेविंग डैशबोर्ड",total:"कुल सेविंग",done:"पूरे दिन",left:"बाकी दिन",progress:"% पूरा हुआ",calendar:"365 दिनों का कैलेंडर",calendarHint:"दिन नंबर = बचत राशि (₹)",calendarNote:"जिस दिन की बचत पूरी हो, उस दिन के नंबर पर टैप करें। उदाहरण: Day 1 = ₹1, Day 25 = ₹25। मार्क होने के बाद दिन लॉक हो जाएगा और अनमार्क नहीं किया जा सकेगा।",footer:"आपका डेटा Firebase Cloud में आपके अकाउंट के साथ सेव होता है।",logout:"Logout",loading:"आपका रिकॉर्ड लोड हो रहा है…",safe:"आपका रिकॉर्ड सुरक्षित है।",saved:"सेविंग रिकॉर्ड सुरक्षित किया जा रहा है…",savedDone:"शाबाश! Day {day} की {amount} सेविंग सुरक्षित हो गई।",already:"यह दिन पहले ही सेव हो चुका है।",permission:"Firestore Rules में अनुमति नहीं मिली। Firebase Rules जाँचें।",emailPass:"Email और password भरें।",all:"सभी जानकारी भरें।",validMobile:"सही 10 अंकों का मोबाइल नंबर डालें।",weak:"Password कम से कम 6 अक्षर का रखें।",creating:"आपका अकाउंट बनाया जा रहा है…",created:"अकाउंट बन गया है। अब Email और Password डालकर Login करें।",createFail:"अकाउंट नहीं बना: ",saveFail:"सेविंग सेव नहीं हुई: ",loadFail:"रिकॉर्ड लोड नहीं हुआ: ",loginFail:"लॉगिन नहीं हुआ: ",logged:"लॉगिन है",language:"भाषा"}
+const words={
+en:{welcome:"Welcome back",loginHint:"Log in to continue your savings journey.",login:"Login",signup:"Create an account",dashboard:"My Savings",total:"Total saved",goal:"of ₹66,795 goal",done:"Days completed",left:"Days left",streak:"Day streak",next:"Your next saving",day:"Day",save:"Save",saved:"Saved",task:"Save the amount shown, then mark the day complete.",calendar:"365-day challenge",hint:"Tap any day to save that day's amount. Completed days are locked.",footer:"Your progress is saved to your account.",working:"Signing in…",loginError:"Login failed: ",need:"Enter your email and password.",saving:"Saving your progress…",success:"Day {d} completed! ₹{a} saved.",already:"This day is already completed.",saveError:"Could not save: ",loading:"Loading your savings…",progress:"complete",language:"Language",logout:"Logout"},
+hi:{welcome:"वापसी पर स्वागत है",loginHint:"अपनी सेविंग जारी रखने के लिए लॉगिन करें।",login:"लॉगिन",signup:"नया अकाउंट बनाएँ",dashboard:"मेरी सेविंग",total:"कुल बचत",goal:"₹66,795 के लक्ष्य में से",done:"पूरे दिन",left:"बाकी दिन",streak:"दिन की स्ट्रीक",next:"अगली सेविंग",day:"दिन",save:"जमा करें",saved:"जमा हुआ",task:"दिखाई गई राशि बचाएँ और दिन पूरा मार्क करें।",calendar:"365 दिनों का चैलेंज",hint:"किसी भी दिन पर टैप करके उस दिन की राशि सेव करें। पूरा दिन लॉक रहेगा।",footer:"आपकी प्रगति आपके अकाउंट में सेव होती है।",working:"लॉगिन हो रहा है…",loginError:"लॉगिन नहीं हुआ: ",need:"Email और Password भरें।",saving:"आपकी सेविंग सेव हो रही है…",success:"दिन {d} पूरा! ₹{a} सेव हुए।",already:"यह दिन पहले ही पूरा है।",saveError:"सेव नहीं हुआ: ",loading:"आपकी सेविंग लोड हो रही है…",progress:"पूरा",language:"भाषा",logout:"लॉगआउट"}
 };
-let currentLang=localStorage.getItem('savingChallengeLang')||'en';
-function tr(k){return translations[currentLang][k]||translations.en[k]||k}
-function applyLanguage(){
- const v=currentLang;
- $('tagline').textContent=tr('tagline');$('loginTitle').textContent=tr('loginTitle');
- $('signupTitle').textContent=tr('signupTitle');
- document.querySelector('a[href="signup.html"]').textContent=tr('createLink');
- $('authMessage').textContent=tr('authHint');
- $('fullName').placeholder=tr('fullName');$('mobile').placeholder=tr('mobile');
- $('signupEmail').placeholder=tr('signupEmail');$('signupPassword').placeholder=tr('signupPassword');
- $('createAccountBtn').textContent=tr('create');$('backToLoginBtn').textContent=tr('back');
- $('signupMessage').textContent=tr('signupHint');$('logoutBtn').textContent=tr('logout');
- $('savedLabel').textContent=tr('total');$('daysDoneLabel').textContent=tr('done');$('daysLeftLabel').textContent=tr('left');
- $('calendarTitle').textContent=tr('calendar');$('calendarHint').textContent=tr('calendarHint');
- document.querySelector('#challengePanel .note').textContent=tr('calendarNote');
- document.querySelector('footer').textContent=tr('footer');
- $('progressText').textContent=Math.round(completed.size/365*100)+tr('progress');
- $('languageLabel').textContent=tr('language');document.documentElement.lang=v;
+let lang=localStorage.getItem('savingChallengeLang')||'en',auth,db,user=null,completed=new Set(),busy=false;
+function t(k){return words[lang][k]||words.en[k]||k}
+function setMsg(id,s,err=false){$(id).textContent=s;$(id).className='message'+(err?' error':'')}
+function applyLang(){
+ $('languageSelect').value=lang;document.documentElement.lang=lang;
+ $('loginTitle').textContent=t('welcome');$('loginHint').textContent=t('loginHint');$('loginBtn').textContent=t('login');$('signupLink').textContent=t('signup');
+ $('dashboardTitle').textContent=t('dashboard');$('logoutBtn').textContent=t('logout');$('totalLabel').textContent=t('total');$('goalText').textContent=t('goal');
+ $('doneLabel').textContent=t('done');$('remainingLabel').textContent=t('left');$('streakLabel').textContent=t('streak');$('todayLabel').textContent=t('next');
+ $('calendarTitle').textContent=t('calendar');$('calendarHint').textContent=t('hint');$('taskHint').textContent=t('task');$('footerText').textContent=t('footer');renderStats();
 }
-$('languageSelect').value=currentLang;
-$('languageSelect').addEventListener('change',e=>{currentLang=e.target.value;localStorage.setItem('savingChallengeLang',currentLang);applyLanguage();renderGrid()});
-
-let currentUser=null, completed=new Set(), busy=false, signupInProgress=false;
-
-function setAuthMessage(msg,isError=false){$('authMessage').textContent=msg;$('authMessage').className='message '+(isError?'error':'success')}
-function setSaveMessage(msg,isError=false){$('saveMessage').textContent=msg;$('saveMessage').className='message '+(isError?'error':'success')}
+$('languageSelect').addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('savingChallengeLang',lang);applyLang();renderGrid()});
 function money(n){return '₹'+Number(n).toLocaleString('en-IN')}
-function updateStats(){
- const count=completed.size,total=[...completed].reduce((s,d)=>s+d,0);
- $('savedTotal').textContent=money(total);$('doneCount').textContent=count+'/365';$('remaining').textContent=365-count;
- const pct=Math.round(count/365*100);$('progressBar').style.width=pct+'%';$('progressText').textContent=pct+tr('progress');
+function nextDay(){for(let d=1;d<=365;d++)if(!completed.has(d))return d;return null}
+function streakCount(){let n=0;while(completed.has(n+1))n++;return n}
+function renderStats(){
+ const total=[...completed].reduce((a,b)=>a+b,0),count=completed.size,pct=Math.round(total/66795*100);
+ $('savedTotal').textContent=money(total);$('doneCount').textContent=count+'/365';$('remaining').textContent=365-count;$('streak').textContent=streakCount();
+ $('progressBar').style.width=Math.min(pct,100)+'%';$('progressText').textContent=pct+'% '+t('progress');$('progressPercent').textContent=pct+'%';
+ const d=nextDay();$('nextDay').textContent=d?t('day')+' '+d:'365/365';$('nextAmount').textContent=d?money(d):'🎉';$('saveNextBtn').textContent=d?t('save')+' '+money(d):t('saved');$('saveNextBtn').disabled=!d||busy;
 }
 function renderGrid(){
- const grid=$('daysGrid');grid.innerHTML='';
- for(let day=1;day<=365;day++){
-  const b=document.createElement('button');b.className='day'+(completed.has(day)?' done':'');
-  b.textContent=completed.has(day)?'✓ '+day:day;
-  b.disabled=completed.has(day)||busy;
-  b.title=completed.has(day)?'यह दिन पूरा हो चुका है':'₹'+day+' सेव करके Day '+day पूरा करें';
-  b.addEventListener('click',()=>completeDay(day));grid.appendChild(b);
- }
- updateStats();
+ const grid=$('daysGrid');grid.innerHTML='';const next=nextDay();
+ for(let d=1;d<=365;d++){const b=document.createElement('button');b.className='day'+(completed.has(d)?' done':'')+(d===next?' next':'');b.innerHTML=(completed.has(d)?'✓ ':'')+d+'<small>'+money(d)+'</small>';b.disabled=completed.has(d)||busy;b.addEventListener('click',()=>saveDay(d));grid.appendChild(b)}
+ renderStats();
 }
-async function loadDays(user){
- completed=new Set();renderGrid();
- const snap=await db.collection('users').doc(user.uid).collection('completedDays').get();
- snap.forEach(doc=>{const d=Number(doc.data().day);if(Number.isInteger(d)&&d>=1&&d<=365)completed.add(d)});
- renderGrid();
+async function loadDays(){
+ const snap=await db.collection('users').doc(user.uid).collection('completedDays').get();completed=new Set();
+ snap.forEach(doc=>{const d=Number(doc.data().day);if(Number.isInteger(d)&&d>=1&&d<=365)completed.add(d)});renderGrid();
 }
-async function completeDay(day){
- if(!currentUser||completed.has(day)||busy)return;
- busy=true;renderGrid();setSaveMessage(tr('saved'));
- try{
-  const ref=db.collection('users').doc(currentUser.uid).collection('completedDays').doc('day-'+day);
-  await ref.set({day:day,amount:day,completedAt:firebase.firestore.FieldValue.serverTimestamp()});
-  completed.add(day);setSaveMessage(tr('savedDone').replace('{day}',day).replace('{amount}',money(day)));
- }catch(e){
-  if(e.code==='permission-denied'){
-   try{const doc=await db.collection('users').doc(currentUser.uid).collection('completedDays').doc('day-'+day).get();if(doc.exists){completed.add(day);setSaveMessage(tr('already'));}else setSaveMessage(tr('permission'),true);}
-   catch(_){setSaveMessage(tr('saveFail')+e.message,true)}
-  }else setSaveMessage(tr('saveFail')+e.message,true);
- }finally{busy=false;renderGrid()}
+async function saveDay(d){
+ if(!user||completed.has(d)||busy)return;busy=true;renderGrid();setMsg('saveMessage',t('saving'));
+ try{await db.collection('users').doc(user.uid).collection('completedDays').doc('day-'+d).set({day:d,amount:d,completedAt:firebase.firestore.FieldValue.serverTimestamp()});completed.add(d);setMsg('saveMessage',t('success').replace('{d}',d).replace('{a}',d));}
+ catch(e){setMsg('saveMessage',t('saveError')+e.message,true)}
+ finally{busy=false;renderGrid()}
 }
-$('loginBtn').onclick=async()=>{
+$('saveNextBtn').addEventListener('click',()=>{const d=nextDay();if(d)saveDay(d)});
+$('loginBtn').addEventListener('click',async()=>{
  const email=$('email').value.trim(),password=$('password').value;
- if(!email||!password)return setAuthMessage(tr('emailPass'),true);
- if(!auth) return setAuthMessage('App is not connected to Firebase. Reload the page and try again.',true);
- $('loginBtn').disabled=true;
- setAuthMessage(currentLang==='hi'?'लॉगिन हो रहा है…':'Signing in…');
- try {
-  await auth.signInWithEmailAndPassword(email,password);
-  setAuthMessage(currentLang==='hi'?'लॉगिन सफल हुआ।':'Login successful.');
- } catch(e) {
-  const messages={
-   'auth/invalid-credential':'Email or password is incorrect. Please check and try again.',
-   'auth/user-not-found':'No account exists with this email address.',
-   'auth/wrong-password':'Incorrect password. Please try again.',
-   'auth/invalid-email':'Please enter a valid email address.',
-   'auth/too-many-requests':'Too many attempts. Please wait and try again.',
-   'auth/network-request-failed':'Network error. Check your internet connection.'
-  };
-  setAuthMessage((messages[e.code]||('Login failed: '+e.message)),true);
- } finally { $('loginBtn').disabled=false; }
-};
-const showSignupBtn=$('showSignupBtn');
-if(showSignupBtn) showSignupBtn.onclick=()=>{
- $('authPanel').classList.add('hidden');$('signupPanel').classList.remove('hidden');
- $('signupMessage').textContent='अपना नाम, मोबाइल, Email और Password भरें।';$('signupMessage').className='message';
-};
-$('backToLoginBtn').onclick=()=>{
- $('signupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');
-};
-$('createAccountBtn').onclick=async()=>{
- const name=$('fullName').value.trim(),mobile=$('mobile').value.trim();
- const email=$('signupEmail').value.trim(),password=$('signupPassword').value;
- if(!name||!mobile||!email||!password){$('signupMessage').textContent=tr('all');return}
- if(!/^[6-9]\d{9}$/.test(mobile)){$('signupMessage').textContent=tr('validMobile');return}
- if(password.length<6){$('signupMessage').textContent=tr('weak');return}
- signupInProgress=true;$('createAccountBtn').disabled=true;
- $('signupMessage').textContent=tr('creating');
- try{
-  const credential=await auth.createUserWithEmailAndPassword(email,password);
-  await db.collection('users').doc(credential.user.uid).set({name,mobile,email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
-  await auth.signOut();
-  $('signupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');
-  $('email').value=email;$('password').value='';
-  setAuthMessage(tr('created'));
-  $('fullName').value='';$('mobile').value='';$('signupEmail').value='';$('signupPassword').value='';
- }catch(e){
-  $('signupMessage').textContent=tr('createFail')+e.message;$('signupMessage').className='message error';
-  if(auth.currentUser)try{await auth.signOut()}catch(_){}
- }finally{signupInProgress=false;$('createAccountBtn').disabled=false}
-};
-$('logoutBtn').onclick=()=>auth.signOut();
-applyLanguage();
-if(auth) auth.onAuthStateChanged(async user=>{
- if(signupInProgress)return;
- currentUser=user;
- $('authPanel').classList.toggle('hidden',!!user);
- $('signupPanel').classList.add('hidden');
- $('appPanel').classList.toggle('hidden',!user);
- $('challengePanel').classList.toggle('hidden',!user);
- if(user){$('userEmail').textContent=user.email||tr('logged');setSaveMessage(tr('loading'));try{await loadDays(user);setSaveMessage(tr('safe'))}catch(e){setSaveMessage(tr('loadFail')+e.message,true)}}
- else{completed=new Set();$('email').value='';$('password').value='';}
+ if(!email||!password){setMsg('authMessage',t('need'),true);return}
+ $('loginBtn').disabled=true;setMsg('authMessage',t('working'));
+ try{await auth.signInWithEmailAndPassword(email,password);}
+ catch(e){setMsg('authMessage',t('loginError')+e.message,true);$('loginBtn').disabled=false;}
 });
-</script>
-</body></html>
+$('password').addEventListener('keydown',e=>{if(e.key==='Enter')$('loginBtn').click()});
+$('email').addEventListener('keydown',e=>{if(e.key==='Enter')$('password').focus()});
+$('logoutBtn').addEventListener('click',()=>auth.signOut());
+function showDashboard(on){$('authPanel').classList.toggle('hidden',on);$('appPanel').classList.toggle('hidden',!on);$('loginBtn').disabled=false}
+try{
+ if(typeof firebase==='undefined')throw new Error('Firebase SDK did not load. Please check internet connection.');
+ if(!firebase.apps.length)firebase.initializeApp(firebaseConfig);
+ auth=firebase.auth();db=firebase.firestore();
+ auth.onAuthStateChanged(async u=>{
+  user=u;showDashboard(!!u);
+  if(u){$('loginBtn').disabled=false;setMsg('saveMessage',t('loading'));try{await loadDays();setMsg('saveMessage','')}catch(e){setMsg('saveMessage',t('saveError')+e.message,true)}}
+  else{completed=new Set();renderStats()}
+ });
+}catch(e){setMsg('authMessage','App setup error: '+e.message,true)}
+applyLang();
+</script></body></html>
