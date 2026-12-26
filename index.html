@@ -25,11 +25,20 @@ button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:1
 <header><div style="font-size:34px">💰</div><h1>365 Days Saving Challenge</h1><p class="sub">हर दिन थोड़ा बचाएँ, साल भर में बड़ा लक्ष्य पाएँ।</p></header>
 
 <section class="panel" id="authPanel">
-<h2 id="authTitle">अपने अकाउंट में लॉगिन करें</h2>
+<h2>अपने अकाउंट में लॉगिन करें</h2>
 <input class="field" id="email" type="email" autocomplete="email" placeholder="Email address">
-<input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password (कम से कम 6 अक्षर)">
-<div class="actions"><button class="primary" id="loginBtn">Login</button><button class="secondary" id="signupBtn">नया अकाउंट बनाएँ</button></div>
-<p class="message" id="authMessage">हर यूज़र का सेविंग रिकॉर्ड उसके अपने अकाउंट में सुरक्षित रहेगा।</p>
+<input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password">
+<div class="actions"><button class="primary" id="loginBtn">Login</button><button class="secondary" id="showSignupBtn">नया अकाउंट बनाएँ</button></div>
+<p class="message" id="authMessage">पहले अकाउंट बनाएँ, फिर अपनी Email और Password से Login करें।</p>
+</section>
+<section class="panel hidden" id="signupPanel">
+<h2>नया अकाउंट बनाएँ</h2>
+<input class="field" id="fullName" type="text" autocomplete="name" placeholder="पूरा नाम">
+<input class="field" id="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
+<input class="field" id="signupEmail" type="email" autocomplete="email" placeholder="Gmail / Email ID">
+<input class="field" id="signupPassword" type="password" autocomplete="new-password" placeholder="Password (कम से कम 6 अक्षर)">
+<div class="actions"><button class="primary" id="createAccountBtn">Account बनाएँ</button><button class="secondary" id="backToLoginBtn">Login पर वापस जाएँ</button></div>
+<p class="message" id="signupMessage">आपकी जानकारी आपके अकाउंट के साथ सेव होगी।</p>
 </section>
 
 <section class="panel hidden" id="appPanel">
@@ -67,7 +76,7 @@ const firebaseConfig = {
 firebase.initializeApp(firebaseConfig);
 const auth=firebase.auth(), db=firebase.firestore();
 const $=id=>document.getElementById(id);
-let currentUser=null, completed=new Set(), busy=false;
+let currentUser=null, completed=new Set(), busy=false, signupInProgress=false;
 
 function setAuthMessage(msg,isError=false){$('authMessage').textContent=msg;$('authMessage').className='message '+(isError?'error':'success')}
 function setSaveMessage(msg,isError=false){$('saveMessage').textContent=msg;$('saveMessage').className='message '+(isError?'error':'success')}
@@ -81,7 +90,7 @@ function renderGrid(){
  const grid=$('daysGrid');grid.innerHTML='';
  for(let day=1;day<=365;day++){
   const b=document.createElement('button');b.className='day'+(completed.has(day)?' done':'');
-  b.textContent=completed.has(day?'✓ '+day:day);
+  b.textContent=completed.has(day)?'✓ '+day:day;
   b.disabled=completed.has(day)||busy;
   b.title=completed.has(day)?'यह दिन पूरा हो चुका है':'₹'+day+' सेव करके Day '+day पूरा करें';
   b.addEventListener('click',()=>completeDay(day));grid.appendChild(b);
@@ -113,16 +122,40 @@ $('loginBtn').onclick=async()=>{
  if(!email||!password)return setAuthMessage('Email और password भरें।',true);
  try{await auth.signInWithEmailAndPassword(email,password)}catch(e){setAuthMessage(e.message,true)}
 };
-$('signupBtn').onclick=async()=>{
- const email=$('email').value.trim(),password=$('password').value;
- if(!email||!password)return setAuthMessage('Email और password भरें।',true);
- if(password.length<6)return setAuthMessage('Password कम से कम 6 अक्षर का रखें।',true);
- try{await auth.createUserWithEmailAndPassword(email,password)}catch(e){setAuthMessage(e.message,true)}
+$('showSignupBtn').onclick=()=>{
+ $('authPanel').classList.add('hidden');$('signupPanel').classList.remove('hidden');
+ $('signupMessage').textContent='अपना नाम, मोबाइल, Email और Password भरें।';$('signupMessage').className='message';
+};
+$('backToLoginBtn').onclick=()=>{
+ $('signupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');
+};
+$('createAccountBtn').onclick=async()=>{
+ const name=$('fullName').value.trim(),mobile=$('mobile').value.trim();
+ const email=$('signupEmail').value.trim(),password=$('signupPassword').value;
+ if(!name||!mobile||!email||!password){$('signupMessage').textContent='सभी जानकारी भरें।';return}
+ if(!/^[6-9]\\d{9}$/.test(mobile)){$('signupMessage').textContent='सही 10 अंकों का मोबाइल नंबर डालें।';return}
+ if(password.length<6){$('signupMessage').textContent='Password कम से कम 6 अक्षर का रखें।';return}
+ signupInProgress=true;$('createAccountBtn').disabled=true;
+ $('signupMessage').textContent='आपका अकाउंट बनाया जा रहा है…';
+ try{
+  const credential=await auth.createUserWithEmailAndPassword(email,password);
+  await db.collection('users').doc(credential.user.uid).set({name,mobile,email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+  await auth.signOut();
+  $('signupPanel').classList.add('hidden');$('authPanel').classList.remove('hidden');
+  $('email').value=email;$('password').value='';
+  setAuthMessage('अकाउंट बन गया है। अब Email और Password डालकर Login करें।');
+  $('fullName').value='';$('mobile').value='';$('signupEmail').value='';$('signupPassword').value='';
+ }catch(e){
+  $('signupMessage').textContent='अकाउंट नहीं बना: '+e.message;$('signupMessage').className='message error';
+  if(auth.currentUser)try{await auth.signOut()}catch(_){}
+ }finally{signupInProgress=false;$('createAccountBtn').disabled=false}
 };
 $('logoutBtn').onclick=()=>auth.signOut();
 auth.onAuthStateChanged(async user=>{
+ if(signupInProgress)return;
  currentUser=user;
  $('authPanel').classList.toggle('hidden',!!user);
+ $('signupPanel').classList.add('hidden');
  $('appPanel').classList.toggle('hidden',!user);
  $('challengePanel').classList.toggle('hidden',!user);
  if(user){$('userEmail').textContent=user.email||'Logged in';setSaveMessage('आपका रिकॉर्ड लोड हो रहा है…');try{await loadDays(user);setSaveMessage('आपका रिकॉर्ड सुरक्षित है।')}catch(e){setSaveMessage('रिकॉर्ड लोड नहीं हुआ: '+e.message,true)}}
