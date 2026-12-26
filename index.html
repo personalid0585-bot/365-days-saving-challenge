@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="hi">
 <head>
@@ -7,116 +6,127 @@
 <meta name="theme-color" content="#101827">
 <title>365 Days Saving Challenge</title>
 <style>
-*{box-sizing:border-box}
-body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:18px}
-h1{font-size:25px;margin:10px 0}
-.sub{color:#aab4c5;font-size:14px}
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
-.stat{background:#202e42;padding:17px;border-radius:15px}
-.stat small{color:#aab4c5}
-.stat strong{display:block;font-size:23px;margin-top:8px}
-.progress{height:12px;background:#344155;border-radius:20px;overflow:hidden;margin:12px 0}
-.bar{height:100%;width:0;background:#22c55e;transition:.3s}
-.info{display:flex;justify-content:space-between;color:#aab4c5;font-size:13px}
-h2{font-size:18px;margin-top:28px}
-.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
-.day{background:#202e42;border:1px solid #344155;border-radius:12px;padding:12px 3px;text-align:center;color:white}
-.day b{display:block;font-size:16px}
-.day small{display:block;color:#aab4c5;margin:5px 0}
-.day.done{background:#14532d;border-color:#22c55e;opacity:.9}
-.day.done small{color:#bbf7d0}
-.day:disabled{cursor:default}
-button{cursor:pointer}
-.note{color:#9ca3af;font-size:12px;margin-top:22px;text-align:center}
+:root{color-scheme:dark;--bg:#0b1220;--panel:#151f32;--line:#293750;--muted:#9eacc2;--green:#22c58b;--blue:#5685ff}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(160deg,#101c32,#080d17);color:#f5f7fb;font-family:system-ui,Arial,sans-serif;padding:18px;min-height:100vh}
+.wrap{max-width:760px;margin:auto}header{text-align:center;padding:20px 8px 10px}h1{font-size:clamp(25px,6vw,36px);margin:4px 0}.sub{color:var(--muted);font-size:14px}
+.panel{background:rgba(21,31,50,.96);border:1px solid var(--line);border-radius:20px;padding:18px;margin:16px 0;box-shadow:0 12px 32px #0003}
+h2{font-size:18px;margin:0 0 12px}.field{width:100%;padding:13px 14px;border:1px solid var(--line);border-radius:12px;background:#0d1728;color:white;font-size:16px;margin:6px 0 12px}
+button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;cursor:pointer}
+.primary{background:var(--blue);color:white}.secondary{background:#26354f;color:white}.danger{background:#492632;color:#ffd9df}.small{font-size:13px;padding:9px 12px}
+.actions{display:flex;gap:9px;flex-wrap:wrap}.message{font-size:14px;color:var(--muted);min-height:20px;margin-top:8px}.error{color:#ff9ca8}.success{color:#72e3b6}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{background:#0d1728;border:1px solid var(--line);padding:14px 8px;border-radius:15px;text-align:center}.stat strong{display:block;font-size:23px;color:#8eb0ff}.stat span{font-size:12px;color:var(--muted)}
+.progress{height:12px;background:#0b1424;border-radius:20px;overflow:hidden;margin:14px 0 5px}.bar{height:100%;width:0;background:linear-gradient(90deg,#3d8cff,#25d39a);transition:width .25s}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.day{padding:10px 0;background:#0d1728;color:#dce5f5;border:1px solid var(--line);border-radius:10px;font-size:13px}.day.done{background:#124a3a;border-color:#1d9d70;color:#b7ffe2}.day:disabled{cursor:not-allowed;opacity:1}
+.note{font-size:13px;color:var(--muted);line-height:1.55}.hidden{display:none!important}.topline{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+@media(max-width:420px){body{padding:12px}.panel{padding:14px}.grid{gap:5px}.day{padding:9px 0;font-size:12px}.stats{gap:6px}.stat{padding:12px 4px}.stat strong{font-size:19px}}
 </style>
 </head>
-<body>
+<body><main class="wrap">
+<header><div style="font-size:34px">💰</div><h1>365 Days Saving Challenge</h1><p class="sub">हर दिन थोड़ा बचाएँ, साल भर में बड़ा लक्ष्य पाएँ।</p></header>
 
-<h1>💰 365 Days Saving Challenge</h1>
-<p class="sub">Roz thodi saving, saal bhar mein badi saving!</p>
+<section class="panel" id="authPanel">
+<h2 id="authTitle">अपने अकाउंट में लॉगिन करें</h2>
+<input class="field" id="email" type="email" autocomplete="email" placeholder="Email address">
+<input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password (कम से कम 6 अक्षर)">
+<div class="actions"><button class="primary" id="loginBtn">Login</button><button class="secondary" id="signupBtn">नया अकाउंट बनाएँ</button></div>
+<p class="message" id="authMessage">हर यूज़र का सेविंग रिकॉर्ड उसके अपने अकाउंट में सुरक्षित रहेगा।</p>
+</section>
 
-<div class="stats">
- <div class="stat">
-  <small>💵 Total Savings</small>
-  <strong id="total">₹0</strong>
- </div>
- <div class="stat">
-  <small>✅ Completed Days</small>
-  <strong id="count">0 / 365</strong>
- </div>
+<section class="panel hidden" id="appPanel">
+<div class="topline"><div><h2 style="margin-bottom:3px">आपका सेविंग डैशबोर्ड</h2><div class="sub" id="userEmail"></div></div><button class="secondary small" id="logoutBtn">Logout</button></div>
+<div class="stats" style="margin-top:16px">
+<div class="stat"><strong id="savedTotal">₹0</strong><span>कुल सेविंग</span></div>
+<div class="stat"><strong id="doneCount">0/365</strong><span>पूरे दिन</span></div>
+<div class="stat"><strong id="remaining">365</strong><span>बाकी दिन</span></div>
 </div>
+<div class="progress"><div class="bar" id="progressBar"></div></div><div class="sub" id="progressText">0% पूरा हुआ</div>
+</section>
 
-<div class="info">
- <span>Your Progress</span>
- <span id="percent">0%</span>
-</div>
-<div class="progress"><div class="bar" id="bar"></div></div>
+<section class="panel hidden" id="challengePanel">
+<div class="topline"><h2>365 दिनों का कैलेंडर</h2><span class="sub">दिन नंबर = बचत राशि (₹)</span></div>
+<p class="note">जिस दिन की बचत पूरी हो, उस दिन के नंबर पर टैप करें। उदाहरण: Day 1 = ₹1, Day 25 = ₹25। मार्क होने के बाद दिन लॉक हो जाएगा और अनमार्क नहीं किया जा सकेगा।</p>
+<div class="grid" id="daysGrid"></div>
+<p class="message" id="saveMessage" aria-live="polite"></p>
+</section>
+<footer class="sub" style="text-align:center;padding:10px 0 24px">आपका डेटा Firebase Cloud में आपके अकाउंट के साथ सेव होता है।</footer>
+</main>
 
-<h2>📅 Select Your Saving Day</h2>
-<p class="sub">Day number jitna hi saving amount hai.</p>
-
-<div class="grid" id="days"></div>
-
-<p class="note">
-🔒 Completed days cannot be unchecked.<br>
-Your progress is saved in this browser.
-</p>
-
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
-const KEY = "saving365_completed_v1";
+const firebaseConfig = {
+  apiKey: "AIzaSyDhJTaWy8BXsQ4-QD-FyYcXumuy_QFXKc4",
+  authDomain: "mekrani-coder.firebaseapp.com",
+  projectId: "mekrani-coder",
+  storageBucket: "mekrani-coder.firebasestorage.app",
+  messagingSenderId: "1008320998185",
+  appId: "1:1008320998185:web:fcd6ace893c0f2b5616538",
+  measurementId: "G-XEYMSRENF5"
+};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(), db=firebase.firestore();
+const $=id=>document.getElementById(id);
+let currentUser=null, completed=new Set(), busy=false;
 
-function load(){
- try {
-  const data = JSON.parse(localStorage.getItem(KEY) || "[]");
-  return Array.isArray(data)
-   ? data.filter(n => Number.isInteger(n) && n>=1 && n<=365)
-   : [];
- } catch(e) { return []; }
+function setAuthMessage(msg,isError=false){$('authMessage').textContent=msg;$('authMessage').className='message '+(isError?'error':'success')}
+function setSaveMessage(msg,isError=false){$('saveMessage').textContent=msg;$('saveMessage').className='message '+(isError?'error':'success')}
+function money(n){return '₹'+Number(n).toLocaleString('en-IN')}
+function updateStats(){
+ const count=completed.size,total=[...completed].reduce((s,d)=>s+d,0);
+ $('savedTotal').textContent=money(total);$('doneCount').textContent=count+'/365';$('remaining').textContent=365-count;
+ const pct=Math.round(count/365*100);$('progressBar').style.width=pct+'%';$('progressText').textContent=pct+'% पूरा हुआ';
 }
-
-let completed = [...new Set(load())];
-
-function save(){
- localStorage.setItem(KEY,JSON.stringify(completed));
-}
-
-function render(){
- const grid=document.getElementById("days");
- grid.innerHTML="";
- let total=completed.reduce((sum,n)=>sum+n,0);
- let count=completed.length;
- let percent=Math.round(count/365*100);
-
- document.getElementById("total").textContent=
-  "₹"+total.toLocaleString("en-IN");
- document.getElementById("count").textContent=count+" / 365";
- document.getElementById("percent").textContent=percent+"%";
- document.getElementById("bar").style.width=percent+"%";
-
- for(let i=1;i<=365;i++){
-  const done=completed.includes(i);
-  const btn=document.createElement("button");
-  btn.className="day"+(done?" done":"");
-  btn.disabled=done;
-  btn.innerHTML=
-   `<b>Day ${i}</b>
-    <small>₹${i}</small>
-    <span>${done?"🔒 Saved":"＋ Save"}</span>`;
-
-  if(!done){
-   btn.addEventListener("click",()=>{
-    if(completed.includes(i))return;
-    if(!confirm("Day "+i+" ke ₹"+i+" save kar liye?"))return;
-    completed.push(i);
-    save();
-    render();
-   });
-  }
-  grid.appendChild(btn);
+function renderGrid(){
+ const grid=$('daysGrid');grid.innerHTML='';
+ for(let day=1;day<=365;day++){
+  const b=document.createElement('button');b.className='day'+(completed.has(day)?' done':'');
+  b.textContent=completed.has(day?'✓ '+day:day);
+  b.disabled=completed.has(day)||busy;
+  b.title=completed.has(day)?'यह दिन पूरा हो चुका है':'₹'+day+' सेव करके Day '+day पूरा करें';
+  b.addEventListener('click',()=>completeDay(day));grid.appendChild(b);
  }
+ updateStats();
 }
-
-render();
+async function loadDays(user){
+ completed=new Set();renderGrid();
+ const snap=await db.collection('users').doc(user.uid).collection('completedDays').get();
+ snap.forEach(doc=>{const d=Number(doc.data().day);if(Number.isInteger(d)&&d>=1&&d<=365)completed.add(d)});
+ renderGrid();
+}
+async function completeDay(day){
+ if(!currentUser||completed.has(day)||busy)return;
+ busy=true;renderGrid();setSaveMessage('सेविंग रिकॉर्ड सुरक्षित किया जा रहा है…');
+ try{
+  const ref=db.collection('users').doc(currentUser.uid).collection('completedDays').doc('day-'+day);
+  await ref.set({day:day,amount:day,completedAt:firebase.firestore.FieldValue.serverTimestamp()});
+  completed.add(day);setSaveMessage('शाबाश! Day '+day+' की '+money(day)+' सेविंग सुरक्षित हो गई।');
+ }catch(e){
+  if(e.code==='permission-denied'){
+   try{const doc=await db.collection('users').doc(currentUser.uid).collection('completedDays').doc('day-'+day).get();if(doc.exists){completed.add(day);setSaveMessage('यह दिन पहले ही सेव हो चुका है।');}else setSaveMessage('Firestore Rules में अनुमति नहीं मिली। Firebase Rules जाँचें।',true);}
+   catch(_){setSaveMessage('सेविंग सेव नहीं हुई: '+e.message,true)}
+  }else setSaveMessage('सेविंग सेव नहीं हुई: '+e.message,true);
+ }finally{busy=false;renderGrid()}
+}
+$('loginBtn').onclick=async()=>{
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||!password)return setAuthMessage('Email और password भरें।',true);
+ try{await auth.signInWithEmailAndPassword(email,password)}catch(e){setAuthMessage(e.message,true)}
+};
+$('signupBtn').onclick=async()=>{
+ const email=$('email').value.trim(),password=$('password').value;
+ if(!email||!password)return setAuthMessage('Email और password भरें।',true);
+ if(password.length<6)return setAuthMessage('Password कम से कम 6 अक्षर का रखें।',true);
+ try{await auth.createUserWithEmailAndPassword(email,password)}catch(e){setAuthMessage(e.message,true)}
+};
+$('logoutBtn').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(async user=>{
+ currentUser=user;
+ $('authPanel').classList.toggle('hidden',!!user);
+ $('appPanel').classList.toggle('hidden',!user);
+ $('challengePanel').classList.toggle('hidden',!user);
+ if(user){$('userEmail').textContent=user.email||'Logged in';setSaveMessage('आपका रिकॉर्ड लोड हो रहा है…');try{await loadDays(user);setSaveMessage('आपका रिकॉर्ड सुरक्षित है।')}catch(e){setSaveMessage('रिकॉर्ड लोड नहीं हुआ: '+e.message,true)}}
+ else{completed=new Set();$('email').value='';$('password').value='';}
+});
 </script>
-</body>
-</html>
+</body></html>
