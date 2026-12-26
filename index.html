@@ -1,0 +1,122 @@
+
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#101827">
+<title>365 Days Saving Challenge</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#101827;color:white;font-family:Arial,sans-serif;padding:18px}
+h1{font-size:25px;margin:10px 0}
+.sub{color:#aab4c5;font-size:14px}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0}
+.stat{background:#202e42;padding:17px;border-radius:15px}
+.stat small{color:#aab4c5}
+.stat strong{display:block;font-size:23px;margin-top:8px}
+.progress{height:12px;background:#344155;border-radius:20px;overflow:hidden;margin:12px 0}
+.bar{height:100%;width:0;background:#22c55e;transition:.3s}
+.info{display:flex;justify-content:space-between;color:#aab4c5;font-size:13px}
+h2{font-size:18px;margin-top:28px}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:9px}
+.day{background:#202e42;border:1px solid #344155;border-radius:12px;padding:12px 3px;text-align:center;color:white}
+.day b{display:block;font-size:16px}
+.day small{display:block;color:#aab4c5;margin:5px 0}
+.day.done{background:#14532d;border-color:#22c55e;opacity:.9}
+.day.done small{color:#bbf7d0}
+.day:disabled{cursor:default}
+button{cursor:pointer}
+.note{color:#9ca3af;font-size:12px;margin-top:22px;text-align:center}
+</style>
+</head>
+<body>
+
+<h1>💰 365 Days Saving Challenge</h1>
+<p class="sub">Roz thodi saving, saal bhar mein badi saving!</p>
+
+<div class="stats">
+ <div class="stat">
+  <small>💵 Total Savings</small>
+  <strong id="total">₹0</strong>
+ </div>
+ <div class="stat">
+  <small>✅ Completed Days</small>
+  <strong id="count">0 / 365</strong>
+ </div>
+</div>
+
+<div class="info">
+ <span>Your Progress</span>
+ <span id="percent">0%</span>
+</div>
+<div class="progress"><div class="bar" id="bar"></div></div>
+
+<h2>📅 Select Your Saving Day</h2>
+<p class="sub">Day number jitna hi saving amount hai.</p>
+
+<div class="grid" id="days"></div>
+
+<p class="note">
+🔒 Completed days cannot be unchecked.<br>
+Your progress is saved in this browser.
+</p>
+
+<script>
+const KEY = "saving365_completed_v1";
+
+function load(){
+ try {
+  const data = JSON.parse(localStorage.getItem(KEY) || "[]");
+  return Array.isArray(data)
+   ? data.filter(n => Number.isInteger(n) && n>=1 && n<=365)
+   : [];
+ } catch(e) { return []; }
+}
+
+let completed = [...new Set(load())];
+
+function save(){
+ localStorage.setItem(KEY,JSON.stringify(completed));
+}
+
+function render(){
+ const grid=document.getElementById("days");
+ grid.innerHTML="";
+ let total=completed.reduce((sum,n)=>sum+n,0);
+ let count=completed.length;
+ let percent=Math.round(count/365*100);
+
+ document.getElementById("total").textContent=
+  "₹"+total.toLocaleString("en-IN");
+ document.getElementById("count").textContent=count+" / 365";
+ document.getElementById("percent").textContent=percent+"%";
+ document.getElementById("bar").style.width=percent+"%";
+
+ for(let i=1;i<=365;i++){
+  const done=completed.includes(i);
+  const btn=document.createElement("button");
+  btn.className="day"+(done?" done":"");
+  btn.disabled=done;
+  btn.innerHTML=
+   `<b>Day ${i}</b>
+    <small>₹${i}</small>
+    <span>${done?"🔒 Saved":"＋ Save"}</span>`;
+
+  if(!done){
+   btn.addEventListener("click",()=>{
+    if(completed.includes(i))return;
+    if(!confirm("Day "+i+" ke ₹"+i+" save kar liye?"))return;
+    completed.push(i);
+    save();
+    render();
+   });
+  }
+  grid.appendChild(btn);
+ }
+}
+
+render();
+</script>
+</body>
+</html>
