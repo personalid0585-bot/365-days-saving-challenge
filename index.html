@@ -28,7 +28,7 @@ button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:1
 <h2>अपने अकाउंट में लॉगिन करें</h2>
 <input class="field" id="email" type="email" autocomplete="email" placeholder="Email address">
 <input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password">
-<div class="actions"><button class="primary" id="loginBtn">Login</button><button class="secondary" id="showSignupBtn">नया अकाउंट बनाएँ</button></div>
+<div class="actions"><button class="primary" id="loginBtn">Login</button><button class="secondary" id="showSignupBtn" type="button" onclick="document.getElementById('authPanel').classList.add('hidden');document.getElementById('signupPanel').classList.remove('hidden')">नया अकाउंट बनाएँ</button></div>
 <p class="message" id="authMessage">पहले अकाउंट बनाएँ, फिर अपनी Email और Password से Login करें।</p>
 </section>
 <section class="panel hidden" id="signupPanel">
@@ -37,7 +37,7 @@ button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:1
 <input class="field" id="mobile" type="tel" inputmode="numeric" autocomplete="tel" maxlength="10" placeholder="10 अंकों का मोबाइल नंबर">
 <input class="field" id="signupEmail" type="email" autocomplete="email" placeholder="Gmail / Email ID">
 <input class="field" id="signupPassword" type="password" autocomplete="new-password" placeholder="Password (कम से कम 6 अक्षर)">
-<div class="actions"><button class="primary" id="createAccountBtn">Account बनाएँ</button><button class="secondary" id="backToLoginBtn">Login पर वापस जाएँ</button></div>
+<div class="actions"><button class="primary" id="createAccountBtn">Account बनाएँ</button><button class="secondary" id="backToLoginBtn" type="button" onclick="document.getElementById('signupPanel').classList.add('hidden');document.getElementById('authPanel').classList.remove('hidden')">Login पर वापस जाएँ</button></div>
 <p class="message" id="signupMessage">आपकी जानकारी आपके अकाउंट के साथ सेव होगी।</p>
 </section>
 
