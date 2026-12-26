@@ -137,7 +137,8 @@ $('loginBtn').onclick=async()=>{
  if(!email||!password)return setAuthMessage('Email और password भरें।',true);
  try{await auth.signInWithEmailAndPassword(email,password)}catch(e){setAuthMessage(e.message,true)}
 };
-$('showSignupBtn').onclick=()=>{
+const showSignupBtn=$('showSignupBtn');
+if(showSignupBtn) showSignupBtn.onclick=()=>{
  $('authPanel').classList.add('hidden');$('signupPanel').classList.remove('hidden');
  $('signupMessage').textContent='अपना नाम, मोबाइल, Email और Password भरें।';$('signupMessage').className='message';
 };
