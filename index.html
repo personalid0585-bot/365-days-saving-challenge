@@ -89,8 +89,19 @@ const firebaseConfig = {
   appId: "1:1008320998185:web:fcd6ace893c0f2b5616538",
   measurementId: "G-XEYMSRENF5"
 };
-firebase.initializeApp(firebaseConfig);
-const auth=firebase.auth(), db=firebase.firestore();
+let auth=null, db=null;
+try {
+ if(typeof firebase === 'undefined') throw new Error('Firebase SDK did not load. Check your internet connection or browser content blocker.');
+ if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
+ auth=firebase.auth();
+ db=firebase.firestore();
+} catch(initError) {
+ const status=document.getElementById('authMessage');
+ if(status) { status.textContent='App setup error: '+initError.message; status.className='message error'; }
+ const loginButton=document.getElementById('loginBtn');
+ if(loginButton) loginButton.disabled=true;
+ throw initError;
+}
 const $=id=>document.getElementById(id);
 
 const translations={
@@ -163,7 +174,23 @@ async function completeDay(day){
 $('loginBtn').onclick=async()=>{
  const email=$('email').value.trim(),password=$('password').value;
  if(!email||!password)return setAuthMessage(tr('emailPass'),true);
- try{await auth.signInWithEmailAndPassword(email,password)}catch(e){setAuthMessage(tr('loginFail')+e.message,true)}
+ if(!auth) return setAuthMessage('App is not connected to Firebase. Reload the page and try again.',true);
+ $('loginBtn').disabled=true;
+ setAuthMessage(currentLang==='hi'?'लॉगिन हो रहा है…':'Signing in…');
+ try {
+  await auth.signInWithEmailAndPassword(email,password);
+  setAuthMessage(currentLang==='hi'?'लॉगिन सफल हुआ।':'Login successful.');
+ } catch(e) {
+  const messages={
+   'auth/invalid-credential':'Email or password is incorrect. Please check and try again.',
+   'auth/user-not-found':'No account exists with this email address.',
+   'auth/wrong-password':'Incorrect password. Please try again.',
+   'auth/invalid-email':'Please enter a valid email address.',
+   'auth/too-many-requests':'Too many attempts. Please wait and try again.',
+   'auth/network-request-failed':'Network error. Check your internet connection.'
+  };
+  setAuthMessage((messages[e.code]||('Login failed: '+e.message)),true);
+ } finally { $('loginBtn').disabled=false; }
 };
 const showSignupBtn=$('showSignupBtn');
 if(showSignupBtn) showSignupBtn.onclick=()=>{
@@ -196,7 +223,7 @@ $('createAccountBtn').onclick=async()=>{
 };
 $('logoutBtn').onclick=()=>auth.signOut();
 applyLanguage();
-auth.onAuthStateChanged(async user=>{
+if(auth) auth.onAuthStateChanged(async user=>{
  if(signupInProgress)return;
  currentUser=user;
  $('authPanel').classList.toggle('hidden',!!user);
