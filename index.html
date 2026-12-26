@@ -28,7 +28,7 @@ button{border:0;border-radius:12px;padding:12px 16px;font-weight:700;font-size:1
 <h2>अपने अकाउंट में लॉगिन करें</h2>
 <input class="field" id="email" type="email" autocomplete="email" placeholder="Email address">
 <input class="field" id="password" type="password" autocomplete="current-password" placeholder="Password">
-<div class="actions"><button class="primary" id="loginBtn">Login</button><button class="secondary" id="showSignupBtn" type="button" onclick="document.getElementById('authPanel').classList.add('hidden');document.getElementById('signupPanel').classList.remove('hidden')">नया अकाउंट बनाएँ</button></div>
+<div class="actions"><button class="primary" id="loginBtn">Login</button><a class="secondary" href="signup.html" style="display:inline-block;text-decoration:none;border-radius:12px;padding:12px 16px;font-weight:700;font-size:15px;color:white">नया अकाउंट बनाएँ</a></div>
 <p class="message" id="authMessage">पहले अकाउंट बनाएँ, फिर अपनी Email और Password से Login करें।</p>
 </section>
 <section class="panel hidden" id="signupPanel">
