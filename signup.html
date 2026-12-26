@@ -46,7 +46,7 @@ const msg=document.getElementById('msg'), btn=document.getElementById('submitBtn
 const languageSelect=document.getElementById('languageSelect');
 const words={
 en:{language:'Language',title:'Create a new account',intro:'Enter your details to join the 365 Days Saving Challenge.',name:'Full name',mobile:'Mobile number',email:'Email address',password:'Password (at least 6 characters)',create:'Create account',back:'Back to login',creating:'Creating your account…',created:'Account created successfully. Redirecting to login…',existing:'This email is already registered.',weak:'Password must be at least 6 characters.',permission:'Firestore permission error. Please check the rules.',failed:'Could not create account: ',firebase:'Firebase could not load. Check your internet connection and try again.'},
-hi:{language:'भाषा',title:'नया अकाउंट बनाएँ',intro:'365 Days Saving Challenge में शामिल होने के लिए अपनी जानकारी भरें।',name:'पूरा नाम',mobile:'मोबाइल नंबर',email:'ईमेल',password:'पासवर्ड (कम से कम 6 अक्षर)',create:'अकाउंट बनाएँ',back:'लॉगिन पेज पर वापस जाएँ',creating:'अकाउंट बनाया जा रहा है…',created:'अकाउंट सफलतापूर्वक बन गया। लॉगिन पेज पर भेजा जा रहा है…',existing:word('existing'),weak:word('weak'),permission:word('permission'),failed:'अकाउंट नहीं बन पाया: ',firebase:'Firebase लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचकर दोबारा खोलें.'}
+hi:{language:'भाषा',title:'नया अकाउंट बनाएँ',intro:'365 Days Saving Challenge में शामिल होने के लिए अपनी जानकारी भरें।',name:'पूरा नाम',mobile:'मोबाइल नंबर',email:'ईमेल',password:'पासवर्ड (कम से कम 6 अक्षर)',create:'अकाउंट बनाएँ',back:'लॉगिन पेज पर वापस जाएँ',creating:'अकाउंट बनाया जा रहा है…',created:'अकाउंट सफलतापूर्वक बन गया। लॉगिन पेज पर भेजा जा रहा है…',existing:'यह ईमेल पहले से रजिस्टर है। लॉगिन करने की कोशिश करें।',weak:'पासवर्ड कम से कम 6 अक्षर का रखें।',permission:'अकाउंट बन गया है, लेकिन प्रोफाइल की जानकारी सेव नहीं हुई। आप लॉगिन कर सकते हैं।',failed:'अकाउंट नहीं बन पाया: ',firebase:'Firebase लोड नहीं हुआ। इंटरनेट कनेक्शन जाँचकर दोबारा खोलें।',invalidMobile:'सही 10 अंकों का मोबाइल नंबर भरें।',network:'इंटरनेट कनेक्शन जाँचकर दोबारा कोशिश करें।'}
 };
 let lang=localStorage.getItem('savingChallengeLang')||'en';
 function word(k){return words[lang][k]}
@@ -69,22 +69,42 @@ try {
  if(!firebase.apps.length) firebase.initializeApp(firebaseConfig);
  const auth=firebase.auth(), db=firebase.firestore();
  document.getElementById('signupForm').addEventListener('submit',async e=>{
-  e.preventDefault(); msg.textContent=word('creating'); btn.disabled=true;
+  e.preventDefault();
+  if(!document.getElementById('signupForm').reportValidity()) return;
   const name=document.getElementById('name').value.trim();
   const mobile=document.getElementById('mobile').value.trim();
   const email=document.getElementById('email').value.trim();
   const password=document.getElementById('password').value;
+  if(!/^[0-9]{10}$/.test(mobile)){msg.textContent=word('invalidMobile');return;}
+  if(password.length<6){msg.textContent=word('weak');return;}
+  btn.disabled=true;msg.textContent=word('creating');
   try {
    const cred=await auth.createUserWithEmailAndPassword(email,password);
-   await db.collection('users').doc(cred.user.uid).set({name,mobile,email,createdAt:firebase.firestore.FieldValue.serverTimestamp()});
+   // Save the name in Firebase Authentication so account creation does not depend on Firestore rules.
+   try { await cred.user.updateProfile({displayName:name}); } catch(profileError) {}
+   // Profile metadata is optional; a Firestore rules issue must not make a successfully
+   // created Authentication account look like a failed registration.
+   let profileSaved=true;
+   try {
+    await db.collection('users').doc(cred.user.uid).set({
+     name,mobile,email,
+     createdAt:firebase.firestore.FieldValue.serverTimestamp()
+    },{merge:true});
+   } catch(profileError) { profileSaved=false; }
    await auth.signOut();
-   msg.textContent=word('created');
-   setTimeout(()=>location.href='./',1800);
+   msg.textContent=profileSaved?word('created'):word('permission');
+   setTimeout(()=>location.href='./',2200);
   } catch(err) {
-   msg.textContent=err.code==='auth/email-already-in-use'?'यह ईमेल पहले से रजिस्टर है।':err.code==='auth/weak-password'?'पासवर्ड कम से कम 6 अक्षर का रखें।':err.code==='permission-denied'?'Firestore permission में समस्या है। कृपया नियम जाँचें।':(word('failed')+(err.message||''));
+   let message=err.message||String(err);
+   if(err.code==='auth/email-already-in-use') message=word('existing');
+   else if(err.code==='auth/weak-password') message=word('weak');
+   else if(err.code==='auth/invalid-email') message=lang==='hi'?'ईमेल पता सही नहीं है।':'Enter a valid email address.';
+   else if(err.code==='auth/network-request-failed') message=word('network');
+   else if(err.code==='auth/operation-not-allowed') message=lang==='hi'?'Firebase में Email/Password साइन-इन चालू नहीं है।':'Email/Password sign-up is not enabled in Firebase Authentication.';
+   msg.textContent=word('failed')+message;
    btn.disabled=false;
   }
- });
+;
 } catch(err) {
  msg.textContent=word('firebase');
 }
