@@ -117,10 +117,10 @@ function celebrate(d){const layer=document.createElement('div');layer.className=
 function nextDay(){const limit=primaryChallenge?Number(primaryChallenge.count):365;for(let d=1;d<=limit;d++)if(!completed.has(d))return d;return null}
 function streakCount(){let n=0;while(completed.has(n+1))n++;return n}
 function renderStats(){
- const total=[...completed].reduce((a,b)=>a+(primaryChallenge?Number(primaryChallenge.start)+(b-1)*Number(primaryChallenge.inc):b),0),count=completed.size,goal=primaryChallenge?Number(primaryChallenge.goal):66795,limit=primaryChallenge?Number(primaryChallenge.count):365,pct=Math.round(total/goal*100);
+ const total=[...completed].reduce((a,b)=>a+(primaryChallenge?Number(primaryChallenge.start)+(b-1)*Number(primaryChallenge.inc):b),0),count=completed.size,goal=primaryChallenge?Number(primaryChallenge.goal):66795,limit=primaryChallenge?Number(primaryChallenge.count):365,pct=Math.min(100,Math.round((total/goal)*1000)/10),jarPct=count?Math.max(5,Math.min(100,(count/limit)*100)):0;
  $('savedTotal').textContent=money(total);$('homeDayCount').textContent=count+' of '+limit+' '+(primaryChallenge&&primaryChallenge.unit==='week'?'weeks':primaryChallenge&&primaryChallenge.unit==='envelope'?'envelopes':'days');$('doneCount').textContent=count+'/'+limit;$('remaining').textContent=limit-count;$('streak').textContent=streakCount();
  $('goalText').textContent='of '+money(goal)+' goal';$('calendarTitle').textContent=primaryChallenge?primaryChallenge.name:'365-day challenge';
- $('progressBar').style.width=Math.min(pct,100)+'%';const jarFill=Math.max(0,Math.min(pct,100));$('jarLiquid').setAttribute('y',String(158-(jarFill*1.38)));$('jarLiquid').setAttribute('height',String(jarFill*1.38));$('progressText').textContent=pct+'% '+t('progress');$('progressPercent').textContent=pct+'%';
+ $('progressBar').style.width=Math.min(pct,100)+'%';const jarFill=jarPct;$('jarLiquid').setAttribute('y',String(158-(jarFill*1.38)));$('jarLiquid').setAttribute('height',String(jarFill*1.38));$('progressText').textContent=pct+'% '+t('progress');$('progressPercent').textContent=pct+'%';
  const d=nextDay(),amount=d?(primaryChallenge?Number(primaryChallenge.start)+(d-1)*Number(primaryChallenge.inc):d):null;$('nextDay').textContent=d?(primaryChallenge?(primaryChallenge.unit+' '+d):t('day')+' '+d):limit+'/'+limit;$('nextAmount').textContent=d?money(amount):'🎉';$('saveNextBtn').textContent=d?t('save')+' '+money(amount):t('saved');$('saveNextBtn').disabled=!d||busy;
 }
 let pendingUndoDay=null,verifyExpected=0;
