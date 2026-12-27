@@ -40,6 +40,31 @@ body{padding-bottom:88px;background:#1d1713}
 .qr-modal{position:fixed;inset:0;z-index:120;background:#090706ef;display:flex;align-items:center;justify-content:center;padding:22px}.qr-modal.hidden{display:none!important}.qr-modal-card{position:relative;width:min(100%,390px);background:#30231c;border:1px solid #654a39;border-radius:25px;padding:26px 20px 20px;text-align:center;box-shadow:0 20px 70px #000b;animation:pop .28s ease-out}.qr-modal-title{font-size:24px;font-weight:850;margin:4px 0 18px}.qr-modal-card img{display:block;width:min(72vw,290px);height:auto;max-height:55vh;object-fit:contain;margin:0 auto;background:#fff;padding:12px;border-radius:16px}.qr-modal-card p{color:#c9b7aa;margin:14px 0 18px}.qr-modal-close{position:absolute;right:12px;top:8px;background:transparent;color:#fff;font-size:32px;padding:0 8px}.qr-modal-card .btn{border-radius:14px}
  .profile-row{display:flex;justify-content:space-between;gap:14px;padding:13px 0;border-bottom:1px solid #49382e;align-items:center}.profile-row span{color:var(--muted);font-size:14px}.profile-row strong{text-align:right;overflow-wrap:anywhere;max-width:65%}.divider-line{height:1px;background:#49382e;margin:16px 0}
 .undo-overlay{position:fixed;inset:0;z-index:140;background:#090604d9;display:flex;align-items:center;justify-content:center;padding:18px}.undo-overlay.hidden{display:none}.undo-card{width:min(100%,390px);background:#30241d;border:1px solid #654a39;border-radius:24px;padding:24px;box-shadow:0 18px 55px #0009}.undo-card h2{margin:0 0 10px;font-size:22px}.undo-card p{color:#c7b8ad;margin:0;line-height:1.5}.verify-question{font-size:25px;font-weight:850;text-align:center;margin:18px 0 10px;color:#ffb49c}.verify-input{width:100%;padding:14px;border-radius:12px;border:1px solid #654a39;background:#211914;color:#fff;font-size:20px;text-align:center;outline:none}.verify-error{min-height:20px;color:#ff9a9a;font-size:13px;margin-top:8px}.undo-actions{display:flex;justify-content:flex-end;gap:12px;margin-top:24px}.undo-actions button{padding:12px 16px;border-radius:12px;font-weight:800;background:#514035;color:white}.undo-actions .danger{background:#ff7658;color:#fff}
+
+/* Premium visual refinement */
+:root{--bg:#17110e;--card:#251a15;--line:#49352b;--muted:#c0aea1;--accent:#ff805f;--green:#83b58b}
+body{background:radial-gradient(ellipse at 50% -15%,#493024 0%,#211712 42%,#17110e 100%);background-attachment:fixed;letter-spacing:.05px}
+.wrap{max-width:760px;padding-left:20px;padding-right:20px}
+.panel,.confirm-card,.celebrate-card{background:linear-gradient(145deg,rgba(55,39,30,.98),rgba(35,25,20,.98));border:1px solid rgba(214,157,119,.19);box-shadow:0 14px 38px rgba(0,0,0,.24),inset 0 1px rgba(255,255,255,.035)}
+.panel{border-radius:26px}
+.btn,.primary{background:linear-gradient(135deg,#ff9875,#f16a4e);box-shadow:0 8px 22px rgba(241,106,78,.18);transition:transform .18s,filter .18s,box-shadow .18s}
+.btn:active,.primary:active{transform:scale(.98);filter:brightness(1.06)}
+.secondary{background:linear-gradient(135deg,#5a4031,#443026);box-shadow:none}
+.field{background:rgba(19,14,12,.72);border-color:#594437;border-radius:14px}
+.field:focus{outline:2px solid rgba(255,128,95,.38);border-color:var(--accent)}
+.top{padding-top:14px}
+.brand{letter-spacing:-.7px}
+.home-menu{background:linear-gradient(150deg,#38271e,#241914);border-color:#654734;box-shadow:0 18px 45px #0009;backdrop-filter:blur(16px)}
+.home-menu button{border-radius:12px}
+.home-menu button:hover{background:#493126}
+.popular-chip{border:1px solid rgba(255,153,119,.2);background:linear-gradient(135deg,#593526,#3e281f);box-shadow:0 7px 20px #0003;transition:transform .18s}
+.popular-chip:active{transform:scale(.97)}
+.bottom-nav,.bottom{background:rgba(39,27,21,.94)!important;border-top:1px solid rgba(220,164,125,.18)!important;backdrop-filter:blur(18px);box-shadow:0 -8px 30px #0003}
+button{transition:filter .18s,transform .18s}
+button:focus-visible{outline:2px solid #ffb093;outline-offset:3px}
+#emptyChallengeView>div:first-child{filter:drop-shadow(0 16px 24px rgba(0,0,0,.32))!important}
+#emptyChallengeView h1{letter-spacing:-1px}
+
 </style></head>
 <body><main class="wrap">
 <div class="top"><div><div class="brand">💰 365 Days Challenge</div><div class="muted" style="font-size:14px;margin-top:2px">Daily Saving Challenge</div></div><select id="languageSelect" class="lang" aria-label="Language"><option value="en">English</option><option value="hi">हिन्दी</option></select></div>
