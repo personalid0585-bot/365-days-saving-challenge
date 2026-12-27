@@ -60,7 +60,7 @@ const words={
 en:{welcome:"Welcome back",loginHint:"Log in to continue your savings journey.",login:"Login",signup:"Create an account",dashboard:"My Savings",total:"Total saved",goal:"of ₹66,795 goal",done:"Days completed",left:"Days left",streak:"Day streak",next:"Your next saving",day:"Day",save:"Save",saved:"Saved",task:"Save the amount shown, then mark the day complete.",calendar:"365-day challenge",hint:"Tap any day to save that day's amount. Tap a completed day to undo it.",footer:"Your progress is saved to your account.",working:"Signing in…",loginError:"Login failed: ",need:"Enter your email and password.",saving:"Saving your progress…",success:"Day {d} completed! ₹{a} saved.",already:"This day is already completed.",saveError:"Could not save: ",loading:"Loading your savings…",progress:"complete",language:"Language",logout:"Logout"},
 hi:{welcome:"वापसी पर स्वागत है",loginHint:"अपनी सेविंग जारी रखने के लिए लॉगिन करें।",login:"लॉगिन",signup:"नया अकाउंट बनाएँ",dashboard:"मेरी सेविंग",total:"कुल बचत",goal:"₹66,795 के लक्ष्य में से",done:"पूरे दिन",left:"बाकी दिन",streak:"दिन की स्ट्रीक",next:"अगली सेविंग",day:"दिन",save:"जमा करें",saved:"जमा हुआ",task:"दिखाई गई राशि बचाएँ और दिन पूरा मार्क करें।",calendar:"365 दिनों का चैलेंज",hint:"किसी भी दिन पर टैप करके सेव करें। गलती से मार्क हो तो पूरे दिन पर फिर टैप करके अनमार्क करें।",footer:"आपकी प्रगति आपके अकाउंट में सेव होती है।",working:"लॉगिन हो रहा है…",loginError:"लॉगिन नहीं हुआ: ",need:"Email और Password भरें।",saving:"आपकी सेविंग सेव हो रही है…",success:"दिन {d} पूरा! ₹{a} सेव हुए।",already:"यह दिन पहले ही पूरा है।",saveError:"सेव नहीं हुआ: ",loading:"आपकी सेविंग लोड हो रही है…",progress:"पूरा",language:"भाषा",logout:"लॉगआउट"}
 };
-let lang=localStorage.getItem('savingChallengeLang')||'en',auth,db,user=null,completed=new Set(),busy=false;
+let lang=localStorage.getItem('savingChallengeLang')||'en',auth,db,user=null,completed=new Set(),busy=false,primaryChallenge=null;
 function t(k){return words[lang][k]||words.en[k]||k}
 function setMsg(id,s,err=false){$(id).textContent=s;$(id).className='message'+(err?' error':'')}
 function applyLang(){
@@ -73,13 +73,14 @@ function applyLang(){
 $('languageSelect').addEventListener('change',e=>{lang=e.target.value;localStorage.setItem('savingChallengeLang',lang);applyLang();renderGrid()});
 function money(n){return '₹'+Number(n).toLocaleString('en-IN')}
 function celebrate(d){const layer=document.createElement('div');layer.className='celebrate';layer.innerHTML='<div class="confetti">'+Array.from({length:34},(_,i)=>'<i style="left:'+((i*37)%100)+'%;animation-delay:'+((i%8)*.07)+'s"></i>').join('')+'</div><div class="celebrate-card"><div class="celebrate-emoji">🎉💰</div><div class="celebrate-title">Day '+d+' Complete!</div><div class="celebrate-sub">Amazing! ₹'+d+' added to your savings progress.<br>Keep going — you are doing great! ✨</div><button class="btn primary wide" style="margin-top:20px" type="button">Awesome!</button></div>';document.body.appendChild(layer);const close=()=>layer.remove();layer.addEventListener('click',e=>{if(e.target===layer||e.target.tagName==='BUTTON')close()});setTimeout(close,4200)}
-function nextDay(){for(let d=1;d<=365;d++)if(!completed.has(d))return d;return null}
+function nextDay(){const limit=primaryChallenge?Number(primaryChallenge.count):365;for(let d=1;d<=limit;d++)if(!completed.has(d))return d;return null}
 function streakCount(){let n=0;while(completed.has(n+1))n++;return n}
 function renderStats(){
- const total=[...completed].reduce((a,b)=>a+b,0),count=completed.size,pct=Math.round(total/66795*100);
- $('savedTotal').textContent=money(total);$('doneCount').textContent=count+'/365';$('remaining').textContent=365-count;$('streak').textContent=streakCount();
+ const total=[...completed].reduce((a,b)=>a+(primaryChallenge?Number(primaryChallenge.start)+(b-1)*Number(primaryChallenge.inc):b),0),count=completed.size,goal=primaryChallenge?Number(primaryChallenge.goal):66795,limit=primaryChallenge?Number(primaryChallenge.count):365,pct=Math.round(total/goal*100);
+ $('savedTotal').textContent=money(total);$('doneCount').textContent=count+'/'+limit;$('remaining').textContent=limit-count;$('streak').textContent=streakCount();
+ $('goalText').textContent='of '+money(goal)+' goal';$('calendarTitle').textContent=primaryChallenge?primaryChallenge.name:'365-day challenge';
  $('progressBar').style.width=Math.min(pct,100)+'%';$('progressText').textContent=pct+'% '+t('progress');$('progressPercent').textContent=pct+'%';
- const d=nextDay();$('nextDay').textContent=d?t('day')+' '+d:'365/365';$('nextAmount').textContent=d?money(d):'🎉';$('saveNextBtn').textContent=d?t('save')+' '+money(d):t('saved');$('saveNextBtn').disabled=!d||busy;
+ const d=nextDay(),amount=d?(primaryChallenge?Number(primaryChallenge.start)+(d-1)*Number(primaryChallenge.inc):d):null;$('nextDay').textContent=d?(primaryChallenge?(primaryChallenge.unit+' '+d):t('day')+' '+d):limit+'/'+limit;$('nextAmount').textContent=d?money(amount):'🎉';$('saveNextBtn').textContent=d?t('save')+' '+money(amount):t('saved');$('saveNextBtn').disabled=!d||busy;
 }
 let pendingUndoDay=null,verifyExpected=0;
 function openUndo(d){pendingUndoDay=d;const a=2+Math.floor(Math.random()*8),b=1+Math.floor(Math.random()*9);verifyExpected=a+b;$('undoTitle').textContent=lang==='hi'?'सुरक्षा जाँच':'Security check';$('undoText').textContent=lang==='hi'?'दिन '+d+' को अनमार्क करने के लिए इस सवाल का सही जवाब दें।':'Answer this question correctly before unmarking Day '+d+'.';$('verifyQuestion').textContent=a+' + '+b+' = ?';$('verifyAnswer').value='';$('verifyError').textContent='';$('confirmUndo').textContent=lang==='hi'?'जाँचें और अनमार्क करें':'Verify & Unmark';$('undoModal').classList.remove('hidden');setTimeout(()=>$('verifyAnswer').focus(),80)}
@@ -88,17 +89,25 @@ async function unmarkDay(d){if(!user||busy)return;busy=true;renderGrid();setMsg(
 $('cancelUndo').addEventListener('click',closeUndo);$('confirmUndo').addEventListener('click',()=>{if(pendingUndoDay===null)return;const entered=Number($('verifyAnswer').value);if($('verifyAnswer').value.trim()===''||entered!==verifyExpected){$('verifyError').textContent=lang==='hi'?'गलत जवाब। सही जवाब देकर फिर कोशिश करें।':'Incorrect answer. Please try again.';$('verifyAnswer').value='';$('verifyAnswer').focus();return}unmarkDay(pendingUndoDay)});$('verifyAnswer').addEventListener('keydown',e=>{if(e.key==='Enter')$('confirmUndo').click()});$('undoModal').addEventListener('click',e=>{if(e.target===$('undoModal'))closeUndo()});
 function renderGrid(){
  const grid=$('daysGrid');grid.innerHTML='';const next=nextDay(),q=$('daySearch').value.trim();
- for(let d=1;d<=365;d++){if(q&&!String(d).includes(q))continue;const b=document.createElement('div');b.className='day'+(completed.has(d)?' done':'')+(d===next?' next':'');b.style.textAlign='center';b.textContent=(completed.has(d)?'✓ ':'')+d;const small=document.createElement('small');small.textContent=money(d);b.appendChild(small);if(!busy){if(completed.has(d))b.addEventListener('click',()=>openUndo(d));else b.addEventListener('click',()=>saveDay(d));}grid.appendChild(b)}
+ const limit=primaryChallenge?Number(primaryChallenge.count):365;for(let d=1;d<=limit;d++){if(q&&!String(d).includes(q))continue;const amount=primaryChallenge?Number(primaryChallenge.start)+(d-1)*Number(primaryChallenge.inc):d;const b=document.createElement('div');b.className='day'+(completed.has(d)?' done':'')+(d===next?' next':'');b.style.textAlign='center';b.textContent=(completed.has(d)?'✓ ':'')+d;const small=document.createElement('small');small.textContent=money(amount);b.appendChild(small);if(!busy){if(completed.has(d))b.addEventListener('click',()=>openUndo(d));else b.addEventListener('click',()=>saveDay(d));}grid.appendChild(b)}
  renderStats();
 }
 async function loadDays(){
- const snap=await db.collection('users').doc(user.uid).collection('completedDays').get();completed=new Set();
- snap.forEach(doc=>{const data=doc.data()||{};const d=Number(data.day);if(data.completed!==false&&Number.isInteger(d)&&d>=1&&d<=365)completed.add(d)});renderGrid();
+ completed=new Set();primaryChallenge=null;
+ const base=db.collection('users').doc(user.uid);
+ const primary=await base.collection('challenges').where('isPrimary','==',true).limit(1).get();
+ if(!primary.empty){const doc=primary.docs[0];primaryChallenge={id:doc.id,...doc.data()};const steps=await doc.ref.collection('completedSteps').get();steps.forEach(s=>{const n=Number(s.id);if(Number.isInteger(n)&&n>=1&&n<=primaryChallenge.count)completed.add(n)});$('calendarHint').textContent='Tap a step to mark it saved. Tap a completed step to unmark it.';renderGrid();return;}
+ const snap=await base.collection('completedDays').get();
+ snap.forEach(doc=>{const data=doc.data()||{};const d=Number(data.day);if(data.completed!==false&&Number.isInteger(d)&&d>=1&&d<=365)completed.add(d)});
+ $('calendarHint').textContent=t('hint');renderGrid();
 }
 async function saveDay(d){
  if(!user||completed.has(d)||busy)return;busy=true;renderGrid();setMsg('saveMessage',t('saving'));
- try{await db.collection('users').doc(user.uid).collection('completedDays').doc('day-'+d).set({day:d,amount:d,completed:true,completedAt:firebase.firestore.FieldValue.serverTimestamp()});completed.add(d);setMsg('saveMessage',t('success').replace('{d}',d).replace('{a}',d));celebrate(d);}
- catch(e){setMsg('saveMessage',t('saveError')+e.message,true)}
+ try{
+  if(primaryChallenge){const amount=Number(primaryChallenge.start)+(d-1)*Number(primaryChallenge.inc),ref=db.collection('users').doc(user.uid).collection('challenges').doc(primaryChallenge.id);await ref.collection('completedSteps').doc(String(d)).set({step:d,amount,completed:true,completedAt:firebase.firestore.FieldValue.serverTimestamp()});await ref.update({completedCount:completed.size+1});primaryChallenge.completedCount=completed.size+1;setMsg('saveMessage','Step '+d+' completed! '+money(amount)+' saved.');celebrate(d);}
+  else{await db.collection('users').doc(user.uid).collection('completedDays').doc('day-'+d).set({day:d,amount:d,completed:true,completedAt:firebase.firestore.FieldValue.serverTimestamp()});setMsg('saveMessage',t('success').replace('{d}',d).replace('{a}',d));celebrate(d);}
+  completed.add(d);
+ }catch(e){setMsg('saveMessage',t('saveError')+e.message,true)}
  finally{busy=false;renderGrid()}
 }
 
