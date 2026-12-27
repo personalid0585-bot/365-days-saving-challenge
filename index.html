@@ -112,8 +112,12 @@ function showActiveChallenge(active){$('activeChallengeView').classList.toggle('
 async function loadDays(){
  completed=new Set();primaryChallenge=null;
  const base=db.collection('users').doc(user.uid);
- const primary=await base.collection('challenges').where('isPrimary','==',true).limit(1).get();
- if(!primary.empty){showActiveChallenge(true);const doc=primary.docs[0];primaryChallenge={id:doc.id,...doc.data()};const steps=await doc.ref.collection('completedSteps').get();steps.forEach(s=>{const n=Number(s.id);if(Number.isInteger(n)&&n>=1&&n<=primaryChallenge.count)completed.add(n)});$('calendarHint').textContent='Tap a step to mark it saved. Tap a completed step to unmark it.';renderGrid();return;}
+ const allChallenges=await base.collection('challenges').get();
+ const primary=allChallenges.docs.filter(d=>d.data().isPrimary===true);
+ let chosen=null;
+ if(primary.length)chosen=primary[0];
+ else if(allChallenges.size===1)chosen=allChallenges.docs[0];
+ if(chosen){showActiveChallenge(true);primaryChallenge={id:chosen.id,...chosen.data()};const steps=await chosen.ref.collection('completedSteps').get();steps.forEach(s=>{const n=Number(s.id);if(Number.isInteger(n)&&n>=1&&n<=primaryChallenge.count)completed.add(n)});$('calendarHint').textContent='Tap a step to mark it saved. Tap a completed step to unmark it.';renderGrid();return;}
  const snap=await base.collection('completedDays').get();
  snap.forEach(doc=>{const data=doc.data()||{};const d=Number(data.day);if(data.completed!==false&&Number.isInteger(d)&&d>=1&&d<=365)completed.add(d)});
  $('calendarHint').textContent=t('hint');showActiveChallenge(false);$('homeDayCount').textContent='0 of 365 days';$('savedTotal').textContent='₹0';$('doneCount').textContent='0/365';$('remaining').textContent='365';$('streak').textContent='0';
